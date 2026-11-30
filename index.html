@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APOYO Resource Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+</style>
+<style>
+/* VOICE everyday and warm: a neighborhood help guide for expecting and new parents
+   IDEA the take-home resource card a clinic hands you, opened up into a map of the blocks around you
+   PICTURE the live map of Upper Manhattan with coral pins; the list beside it is the card itself
+   COLOUR APOYO blush ground and coral (from the team slides); violet = mental health, blue = legal; deep plum at night
+   TYPE Fredoka for titles (rounded, like the slides) + Nunito Sans for text
+   LAYOUT laptop: filters and list left, sticky map right; phone: title, map, filters, list */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4f2,#1b1113);--ink:light-dark(#2b1417,#fbeceb);--soft:light-dark(#6b4549,#d6b8ba);
+--card:light-dark(#ffffff,#27191c);--line:light-dark(#f1d2ce,#432b30);
+--head:light-dark(#c62f3b,#8c2330);--coral:light-dark(#c62f3b,#ff7680);--tint:light-dark(#fde4e1,#3a1e23);
+--mh:light-dark(#7b3fa6,#c99cf0);--lg:light-dark(#1f59b8,#86b4ff);--hf:light-dark(#c62f3b,#ff7680);
+--water:light-dark(#d5e5ee,#101c25);--land:light-dark(#fffaf8,#2b1d20);--focus:light-dark(#ffd7d2,#4a272d);--edge:light-dark(#e6bfba,#56393e);--wlab:light-dark(#47718c,#7ea6bf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Fredoka,"Nunito Sans",system-ui,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0}
+.top{background:var(--head);color:#fff;padding:20px max(4vw,16px) 18px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(32px,4.4vw,46px);text-wrap:balance}
+.top p{margin:6px 0 0;max-width:62ch}
+.lang{display:flex;border:2px solid #fff;border-radius:999px;overflow:hidden;flex:none}
+.lang button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:8px 18px;display:flex;align-items:center;font-weight:800;color:#fff}
+.lang button[aria-pressed=true]{background:#fff;color:#8c2330}
+.lang button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.sos{background:var(--tint);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);font-size:15px}
+.sos a{color:inherit;font-weight:800;white-space:nowrap}
+.nw{white-space:nowrap}
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+.side{padding:18px max(4vw,16px) 28px}
+#map{height:340px;background:var(--water)}
+@media(max-width:899px){.mapwrap{order:-1}}
+@media(min-width:900px){html,body{height:100%}body{display:flex;flex-direction:column}.app{flex:1;min-height:0;grid-template-columns:minmax(340px,440px) minmax(0,1fr)}.side{overflow-y:auto;padding:20px 24px 32px max(2vw,16px)}.mapwrap,#map{height:100%}footer{padding-block:10px 12px}}
+label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#q{width:100%;font:inherit;font-size:16px;padding:12px 14px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+#q:focus-visible{outline:none;border-color:var(--coral)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.check{display:inline-flex;align-items:center;gap:10px;font-weight:700;min-height:44px;margin-top:6px;cursor:pointer}
+.check input{width:20px;height:20px;margin:0;accent-color:var(--coral)}
+.count{color:var(--soft);font-weight:700;margin:14px 0 0}
+.group h2{font-size:22px;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;scroll-margin:24px}
+.card.on{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--c)}
+.tag i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.card h3{font-size:21px;margin:6px 0 2px}
+.org{color:var(--soft);font-size:14px;margin:0}
+.sum{margin:10px 0 0}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:12px 0 0;font-size:15px}
+dt{font-weight:800;color:var(--soft)}
+dd{margin:0}
+@media(max-width:430px){dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}}
+.note{background:var(--tint);border-radius:10px;padding:8px 12px;margin:12px 0 0;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);font-weight:800;font-size:15px;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+.btn.main{background:var(--head);border-color:var(--head);color:#fff}
+.btn:hover{border-color:var(--coral)}
+.empty{background:var(--card);border:1px dashed var(--edge);border-radius:16px;padding:20px;margin-top:16px}
+footer{padding:18px max(4vw,16px) 28px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+footer p{margin:0;max-width:80ch}
+.leaflet-container{background:var(--water);font:inherit}
+.land{fill:var(--land);fill-opacity:1;stroke:var(--edge);stroke-width:1}
+.land.focus{fill:var(--focus)}
+.lbl{font:700 13px/1.1 "Nunito Sans",sans-serif;color:var(--soft);white-space:nowrap;pointer-events:none}
+.lbl span{display:block;transform:translate(-50%,-50%);text-shadow:0 0 3px var(--land),0 0 3px var(--land)}
+.lbl.w{color:var(--wlab);font-style:italic;font-weight:600}
+.lbl.w span{text-shadow:none}
+.hide-lbl .lbl{display:none}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:3px solid var(--card);box-shadow:0 2px 6px rgb(0 0 0/.28);display:grid;place-items:center;transition:transform .15s}
+.pin b{transform:rotate(45deg);color:#fff;font:800 13px/1 "Nunito Sans",sans-serif}
+.pin.on{transform:rotate(-45deg) scale(1.2)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink)}
+.leaflet-popup-content{font:15px/1.4 "Nunito Sans",sans-serif;margin:12px 16px}
+.leaflet-popup-content h4{font-size:17px;margin:0 0 2px}
+.leaflet-popup-content p{margin:0 0 4px;color:var(--soft)}
+.pop+.pop{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.go{all:unset;cursor:pointer;color:var(--coral);font-weight:800;text-decoration:underline;min-height:32px;display:inline-flex;align-items:center}
+.leaflet-container a.leaflet-popup-close-button{color:var(--soft)}
+.leaflet-bar a,.leaflet-bar a:hover{background:var(--card);color:var(--ink);border-color:var(--line)}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--card) 85%,transparent)!important;color:var(--soft)}
+.leaflet-control-attribution a{color:inherit}
+.nomap{display:grid;place-items:center;height:100%;padding:20px;color:var(--soft);text-align:center}
+@media(prefers-reduced-motion:reduce){.pin{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1 data-t="title">APOYO resource map</h1>
+    <p data-t="sub">Free and low-cost support for pregnancy, postpartum and early parenthood, in Washington Heights and nearby.</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language / Idioma">
+    <button type="button" id="l-en" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" id="l-es" data-lang="es" aria-pressed="false">Español</button>
+  </div>
+</header>
+<div class="sos"><b data-t="sosA">Need to talk now?</b> <span data-t="sosB">National Maternal Mental Health Hotline:</span> <a href="tel:18338526262">1-833-TLC-MAMA</a> <span class="nw">(1-833-852-6262)</span>, <span data-t="sosC">24/7, English and Spanish. In an emergency, call 911.</span></div>
+<main class="app">
+  <section class="side" aria-label="Resources">
+    <label class="sr" for="q" data-t="searchL">Search</label>
+    <input id="q" type="search" autocomplete="off" data-tp="search" placeholder="Search: prenatal, asylum, support group…">
+    <div class="chips" role="group" id="cats">
+      <button type="button" class="chip" data-cat="all" aria-pressed="true" data-t="all">All</button>
+      <button type="button" class="chip" data-cat="mental-health" aria-pressed="false" style="--c:var(--mh)"><i></i><span data-t="mental-health">Mental health</span></button>
+      <button type="button" class="chip" data-cat="legal" aria-pressed="false" style="--c:var(--lg)"><i></i><span data-t="legal">Legal help</span></button>
+      <button type="button" class="chip" data-cat="health-family" aria-pressed="false" style="--c:var(--hf)"><i></i><span data-t="health-family">Health &amp; family</span></button>
+    </div>
+    <div class="chips" role="group" id="accs">
+      <button type="button" class="chip" data-acc="all" aria-pressed="true" data-t="anyway">Any way</button>
+      <button type="button" class="chip" data-acc="in-person" aria-pressed="false" data-t="in-person">In person</button>
+      <button type="button" class="chip" data-acc="remote" aria-pressed="false" data-t="remote">Phone &amp; online</button>
+    </div>
+    <label class="check"><input type="checkbox" id="es"> <span data-t="esL">Available in Spanish</span></label>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div id="list"></div>
+  </section>
+  <section class="mapwrap" aria-label="Map"><div id="map"></div></section>
+</main>
+<footer><p data-t="foot">Prototype built from the APOYO team spreadsheet on November 30, 2026. Details are not yet confirmed with each organization, and the Spanish text is a draft. Call ahead before you go.</p></footer>
+<script type="application/json" id="data">[{"id": "chn-wahi", "name": "Community Healthcare Network – Washington Heights", "org": "CHN", "category": "health-family", "access": "in-person", "address": "511 W 157th St, New York, NY 10032", "lat": 40.833059, "lng": -73.942338, "phone": "(212) 781-7979", "phone_label": "", "email": "", "website": "https://www.chnnyc.org/center/chn-washington-heights/", "signup_url": "", "hours_en": "Mon 9am–5pm · Tue 9am–7pm · Wed–Fri 9am–5pm · Sat–Sun closed", "hours_es": "Lun 9am–5pm · Mar 9am–7pm · Mié–Vie 9am–5pm · Sáb–Dom cerrado", "languages": "en; es; interpreter", "summary_en": "Full community clinic: prenatal care, women's and sexual health, primary care, behavioral health, walk-in visits, HIV and hepatitis care, nutrition, eye and foot care, refugee health, and opioid addiction treatment.", "summary_es": "Clínica comunitaria completa: atención prenatal, salud de la mujer y salud sexual, atención primaria, salud mental, visitas sin cita, atención de VIH y hepatitis, nutrición, cuidado de ojos y pies, salud para refugiados y tratamiento de adicción a opioides.", "who_en": "Everyone, regardless of immigration status or ability to pay.", "who_es": "Todas las personas, sin importar su estatus migratorio o su capacidad de pago.", "how_en": "Call, or book through the website.", "how_es": "Llame o pida cita por el sitio web.", "cost_en": "Insurance accepted. No insurance: sliding-scale fees and payment plans.", "cost_es": "Aceptan seguro. Sin seguro: tarifas según ingresos y planes de pago.", "note_en": "A good option after the first year postpartum, when postpartum Medicaid may end.", "note_es": "Buena opción después del primer año posparto, cuando el Medicaid posparto puede terminar.", "last_checked": ""}, {"id": "dwdc-wellness", "name": "Maternal & Family Wellness", "org": "Dominican Women's Development Center (DWDC)", "category": "health-family", "access": "in-person", "address": "715 W 179th St (at Fort Washington Ave), New York, NY 10033", "lat": 40.849055, "lng": -73.937375, "phone": "(212) 994-6060", "phone_label": "", "email": "info@dwdc.org", "website": "https://www.dwdc.org/health-promotion-program/", "signup_url": "https://form.typeform.com/to/Kxfbcceq", "hours_en": "Mon–Fri 9am–5pm", "hours_es": "Lun–Vie 9am–5pm", "languages": "", "summary_en": "Prenatal and postpartum support, breastfeeding and family-planning education, women's health education, nutrition, and wellness workshops.", "summary_es": "Apoyo prenatal y posparto, educación sobre lactancia y planificación familiar, educación en salud de la mujer, nutrición y talleres de bienestar.", "who_en": "Not yet confirmed. May be limited to Medicaid members in Manhattan, the Bronx, Brooklyn or Queens.", "who_es": "Por confirmar. Puede estar limitado a personas con Medicaid en Manhattan, el Bronx, Brooklyn o Queens.", "how_en": "Sign up with DWDC's online enrollment form, or call.", "how_es": "Inscríbase con el formulario en línea de DWDC, o llame.", "cost_en": "", "cost_es": "", "note_en": "", "note_es": "", "last_checked": ""}, {"id": "dwdc-nuevo-amanecer", "name": "Nuevo Amanecer", "org": "Dominican Women's Development Center (DWDC)", "category": "health-family", "access": "in-person", "address": "715 W 179th St (at Fort Washington Ave), New York, NY 10033", "lat": 40.849055, "lng": -73.937375, "phone": "(212) 994-6060", "phone_label": "", "email": "info@dwdc.org", "website": "https://www.dwdc.org/", "signup_url": "", "hours_en": "Mon–Fri 9am–5pm", "hours_es": "Lun–Vie 9am–5pm", "languages": "", "summary_en": "Support for survivors of domestic violence.", "summary_es": "Apoyo para sobrevivientes de violencia doméstica.", "who_en": "", "who_es": "", "how_en": "Call DWDC for details.", "how_es": "Llame a DWDC para más información.", "cost_en": "", "cost_es": "", "note_en": "", "note_es": "", "last_checked": ""}, {"id": "nmpp", "name": "Northern Manhattan Perinatal Partnership", "org": "NMPP", "category": "health-family", "access": "in-person", "address": "127 W 127th St, 3rd Floor, New York, NY 10027", "lat": 40.809454, "lng": -73.945284, "phone": "(212) 665-2600", "phone_label": "", "email": "info@nmppcares.org", "website": "https://nmppcares.org/index.php/services/ghhs", "signup_url": "", "hours_en": "Mon–Fri 9am–5pm", "hours_es": "Lun–Vie 9am–5pm", "languages": "en; es; fr", "summary_en": "Case management, help getting prenatal care, birth support, home visits and escorts to appointments, parenting and safe-sleep education, domestic violence support, referrals for housing, public assistance and WIC, and a nutrition and exercise program (Wellness NOW!).", "summary_es": "Manejo de casos, ayuda para obtener atención prenatal, apoyo en el parto, visitas al hogar y acompañamiento a citas, educación sobre crianza y sueño seguro, apoyo en violencia doméstica, referidos para vivienda, asistencia pública y WIC, y un programa de nutrición y ejercicio (Wellness NOW!).", "who_en": "Pregnant, or parenting a child under 18 months; women ages 13–44; living in ZIP 10026, 10027, 10029, 10030, 10035, 10037 or 10039. Also serves people who are displaced or living in shelters.", "who_es": "Embarazadas o con un bebé menor de 18 meses; mujeres de 13 a 44 años; que vivan en los códigos postales 10026, 10027, 10029, 10030, 10035, 10037 o 10039. También atienden a personas desplazadas o que viven en albergues.", "how_en": "Call or email.", "how_es": "Llame o escriba por correo electrónico.", "cost_en": "", "cost_es": "", "note_en": "", "note_es": "", "last_checked": ""}, {"id": "tlc-mama", "name": "National Maternal Mental Health Hotline", "org": "U.S. HRSA", "category": "mental-health", "access": "remote", "address": "", "lat": "", "lng": "", "phone": "1-833-852-6262", "phone_label": "1-833-TLC-MAMA (1-833-852-6262)", "email": "", "website": "https://mchb.hrsa.gov/programs-impact/national-maternal-mental-health-hotline", "signup_url": "", "hours_en": "24 hours, 7 days", "hours_es": "24 horas, 7 días", "languages": "en; es", "summary_en": "Counselors listen, connect you with local support groups and organizations, and refer you to other care if you need it.", "summary_es": "Consejeros que le escuchan, le conectan con grupos de apoyo y organizaciones locales, y le refieren a otros profesionales si necesita más atención.", "who_en": "Pregnant and postpartum people, and their partners and families.", "who_es": "Personas embarazadas o en posparto, y sus parejas y familias.", "how_en": "Call or text 1-833-TLC-MAMA, or chat.", "how_es": "Llame o envíe un mensaje de texto al 1-833-TLC-MAMA, o use el chat.", "cost_en": "", "cost_es": "", "note_en": "", "note_es": "", "last_checked": ""}, {"id": "pspp", "name": "Pro Se Plus Project", "org": "NYLAG", "category": "legal", "access": "remote", "address": "", "lat": "", "lng": "", "phone": "(212) 514-4274", "phone_label": "", "email": "pspp@nylag.org", "website": "https://www.proseplusnyc.org/", "signup_url": "", "hours_en": "", "hours_es": "", "languages": "en; es", "summary_en": "Free help for newly arrived immigrants representing themselves: asylum applications, work permits, immigration court motions and other immigration relief. They guide you; they do not act as your lawyer.", "summary_es": "Ayuda gratuita para inmigrantes recién llegados que se representan a sí mismos: solicitudes de asilo, permisos de trabajo, mociones ante la corte de inmigración y otros alivios migratorios. Le orientan, pero no actúan como su abogado.", "who_en": "Newly arrived immigrants without a lawyer.", "who_es": "Inmigrantes recién llegados sin abogado.", "how_en": "Call and leave a message asking for a callback, or email. Demand is high, so a callback may not come.", "how_es": "Llame y deje un mensaje pidiendo que le devuelvan la llamada, o escriba un correo. Hay mucha demanda y es posible que no le llamen.", "cost_en": "Free", "cost_es": "Gratis", "note_en": "Free self-help guides online in English and Spanish.", "note_es": "Guías gratuitas en línea en inglés y español.", "last_checked": ""}, {"id": "nylag", "name": "New York Legal Assistance Group", "org": "NYLAG", "category": "legal", "access": "remote", "address": "", "lat": "", "lng": "", "phone": "(212) 613-5000", "phone_label": "", "email": "ipuintake@nylag.org", "website": "https://nylag.org/gethelp/", "signup_url": "", "hours_en": "", "hours_es": "", "languages": "", "summary_en": "Free legal consultations on immigration, health care access, domestic or sexual violence, workers' rights, housing, special education and more. Also free financial counseling and free custody and divorce mediation.", "summary_es": "Consultas legales gratuitas sobre inmigración, acceso a la salud, violencia doméstica o sexual, derechos laborales, vivienda, educación especial y más. También asesoría financiera gratuita y mediación gratuita en custodia y divorcio.", "who_en": "Varies by service.", "who_es": "Depende del servicio.", "how_en": "Call and leave a message, or email. The website lists direct contacts for specific programs.", "how_es": "Llame y deje un mensaje, o escriba un correo. El sitio web tiene contactos directos para cada programa.", "cost_en": "Free", "cost_es": "Gratis", "note_en": "A consultation gives advice but does not guarantee a lawyer will take your case.", "note_es": "La consulta incluye orientación, pero no garantiza que un abogado lleve su caso.", "last_checked": ""}, {"id": "abb", "name": "A Better Balance", "org": "", "category": "legal", "access": "remote", "address": "", "lat": "", "lng": "", "phone": "(212) 430-5982", "phone_label": "", "email": "info@abetterbalance.org", "website": "https://www.abetterbalance.org/get-help/", "signup_url": "", "hours_en": "", "hours_es": "", "languages": "en; es", "summary_en": "Free, confidential helpline on workplace rights: pregnancy and lactation accommodations, pregnancy discrimination, sick leave, family and medical leave, caregiver discrimination, fair scheduling and equal pay.", "summary_es": "Línea de ayuda gratuita y confidencial sobre derechos laborales: adaptaciones por embarazo y lactancia, discriminación por embarazo, licencia por enfermedad, licencia familiar y médica, discriminación por ser cuidador, horarios justos e igualdad salarial.", "who_en": "All workers.", "who_es": "Todas las personas trabajadoras.", "how_en": "Call, email, or use the website.", "how_es": "Llame, escriba un correo o use el sitio web.", "cost_en": "Free", "cost_es": "Gratis", "note_en": "Advice and support, not formal legal representation.", "note_es": "Ofrecen orientación y apoyo, no representación legal formal.", "last_checked": ""}, {"id": "prc-ny", "name": "Postpartum Resource Center of New York", "org": "", "category": "mental-health", "access": "remote", "address": "", "lat": "", "lng": "", "phone": "(631) 422-2255", "phone_label": "", "email": "info@postpartumny.org", "website": "https://postpartumny.org/groups/", "signup_url": "", "hours_en": "", "hours_es": "", "languages": "", "summary_en": "Postpartum support groups, and a New York directory of perinatal mental health resources.", "summary_es": "Grupos de apoyo posparto y un directorio de recursos de salud mental perinatal en Nueva York.", "who_en": "", "who_es": "", "how_en": "Find a group on the website, or call the office.", "how_es": "Busque un grupo en el sitio web o llame a la oficina.", "cost_en": "", "cost_es": "", "note_en": "", "note_es": "", "last_checked": ""}, {"id": "ctp", "name": "Center for the Transition to Parenthood", "org": "Columbia University Irving Medical Center", "category": "mental-health", "access": "remote", "address": "", "lat": "", "lng": "", "phone": "", "phone_label": "", "email": "", "website": "https://www.vagelos.columbia.edu/departments-centers/center-transition-parenthood/our-initiatives/national-directory", "signup_url": "", "hours_en": "", "hours_es": "", "languages": "en; es", "summary_en": "Maternal mental health support groups in English and Spanish, and a national directory of perinatal mental health resources.", "summary_es": "Grupos de apoyo de salud mental materna en inglés y español, y un directorio nacional de recursos de salud mental perinatal.", "who_en": "", "who_es": "", "how_en": "Start with the online directory.", "how_es": "Empiece con el directorio en línea.", "cost_en": "", "cost_es": "", "note_en": "", "note_es": "", "last_checked": ""}, {"id": "nyc-mh-guide", "name": "NYC Mental Health and Substance Use Services guide", "org": "NYC Mayor's Office", "category": "mental-health", "access": "remote", "address": "", "lat": "", "lng": "", "phone": "", "phone_label": "", "email": "", "website": "https://mentalhealth.cityofnewyork.us/how-to-access", "signup_url": "", "hours_en": "", "hours_es": "", "languages": "", "summary_en": "The City's guide to finding mental health and substance use services.", "summary_es": "Guía de la Ciudad para encontrar servicios de salud mental y de uso de sustancias.", "who_en": "", "who_es": "", "how_en": "Browse online.", "how_es": "Consulte en línea.", "cost_en": "", "cost_es": "", "note_en": "", "note_es": "", "last_checked": ""}, {"id": "doula-directory", "name": "Medicaid Doula Directory", "org": "New York State Department of Health", "category": "health-family", "access": "remote", "address": "", "lat": "", "lng": "", "phone": "", "phone_label": "", "email": "", "website": "https://www.health.ny.gov/health_care/medicaid/program/doula/directory/directory.htm", "signup_url": "", "hours_en": "", "hours_es": "", "languages": "", "summary_en": "State list of doulas who accept Medicaid.", "summary_es": "Lista estatal de doulas que aceptan Medicaid.", "who_en": "", "who_es": "", "how_en": "Search the directory online.", "how_es": "Busque en el directorio en línea.", "cost_en": "", "cost_es": "", "note_en": "", "note_es": "", "last_checked": ""}]</script>
+<script type="application/json" id="geo">{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.94067,40.74],[-73.8,40.74],[-73.8,40.79623],[-73.80036,40.79634],[-73.80083,40.79633],[-73.80103,40.79652],[-73.8014,40.79638],[-73.80201,40.79628],[-73.80241,40.79627],[-73.80296,40.79641],[-73.803,40.79671],[-73.80333,40.79671],[-73.80349,40.79648],[-73.80397,40.79628],[-73.80461,40.79614],[-73.80537,40.79617],[-73.80563,40.79637],[-73.80595,40.79649],[-73.80621,40.7965],[-73.80636,40.79639],[-73.80768,40.79667],[-73.80879,40.7968],[-73.80924,40.79696],[-73.80989,40.79707],[-73.81052,40.79722],[-73.8115,40.79734],[-73.81163,40.79739],[-73.81176,40.79771],[-73.81178,40.79803],[-73.81223,40.79812],[-73.81255,40.79805],[-73.8127,40.79769],[-73.81277,40.79735],[-73.81288,40.79717],[-73.81316,40.7972],[-73.81349,40.79706],[-73.81349,40.79735],[-73.81364,40.79752],[-73.81412,40.79775],[-73.81605,40.79855],[-73.81628,40.79882],[-73.81658,40.79905],[-73.81716,40.79919],[-73.81739,40.79929],[-73.81832,40.79992],[-73.8195,40.80082],[-73.81991,40.80089],[-73.82043,40.80063],[-73.82104,40.80044],[-73.82162,40.79999],[-73.8219,40.79973],[-73.82228,40.79922],[-73.82283,40.79874],[-73.82305,40.79866],[-73.82324,40.79848],[-73.82368,40.79822],[-73.82405,40.79807],[-73.82505,40.79739],[-73.82528,40.79731],[-73.82555,40.79739],[-73.82593,40.79737],[-73.82634,40.79751],[-73.82648,40.79768],[-73.82674,40.7978],[-73.82703,40.79772],[-73.8272,40.79752],[-73.82699,40.79726],[-73.82708,40.79699],[-73.8275,40.79677],[-73.82815,40.79675],[-73.82837,40.79664],[-73.82877,40.79657],[-73.82928,40.79657],[-73.82913,40.79629],[-73.82881,40.79618],[-73.82879,40.79595],[-73.82863,40.79583],[-73.82831,40.79544],[-73.82821,40.79516],[-73.82802,40.79495],[-73.82797,40.7945],[-73.82789,40.79435],[-73.82792,40.79408],[-73.82782,40.79371],[-73.8278,40.79323],[-73.82799,40.79277],[-73.82829,40.79251],[-73.8292,40.79301],[-73.82928,40.79289],[-73.82837,40.7924],[-73.82856,40.79232],[-73.82912,40.7919],[-73.82978,40.79162],[-73.83016,40.79156],[-73.83061,40.79166],[-73.83099,40.79157],[-73.83137,40.79137],[-73.83172,40.79103],[-73.8319,40.79049],[-73.83215,40.79003],[-73.83189,40.78936],[-73.83167,40.78931],[-73.83212,40.78877],[-73.83251,40.78862],[-73.83297,40.78851],[-73.83343,40.78847],[-73.83379,40.78852],[-73.83401,40.78874],[-73.83409,40.78904],[-73.83432,40.78911],[-73.83529,40.7892],[-73.83546,40.78927],[-73.83555,40.78952],[-73.8359,40.78956],[-73.83638,40.78946],[-73.83677,40.78949],[-73.83723,40.78962],[-73.83737,40.7898],[-73.83737,40.7904],[-73.8375,40.79046],[-73.83763,40.79098],[-73.83742,40.79139],[-73.83694,40.79147],[-73.83653,40.79174],[-73.83654,40.79207],[-73.83663,40.79252],[-73.83713,40.7937],[-73.83708,40.7939],[-73.83736,40.79426],[-73.8384,40.79675],[-73.83904,40.79705],[-73.83997,40.79691],[-73.84026,40.79759],[-73.83919,40.79778],[-73.83839,40.79831],[-73.83842,40.79834],[-73.83923,40.79789],[-73.84041,40.79768],[-73.84044,40.79764],[-73.84014,40.79688],[-73.8406,40.79681],[-73.8413,40.79622],[-73.84149,40.79598],[-73.84136,40.79586],[-73.84143,40.79549],[-73.84169,40.79541],[-73.84184,40.79559],[-73.84217,40.79561],[-73.84287,40.79692],[-73.84292,40.7969],[-73.84226,40.79559],[-73.84281,40.79542],[-73.84321,40.79619],[-73.84328,40.79617],[-73.84289,40.79539],[-73.84304,40.79522],[-73.84324,40.79548],[-73.84335,40.79547],[-73.84332,40.79507],[-73.84343,40.79495],[-73.84373,40.79488],[-73.84438,40.79487],[-73.8446,40.79491],[-73.84489,40.79511],[-73.84498,40.79527],[-73.84528,40.79544],[-73.84562,40.79585],[-73.84562,40.79603],[-73.84604,40.79604],[-73.84624,40.79616],[-73.84677,40.79599],[-73.84782,40.79579],[-73.84871,40.79542],[-73.84888,40.79513],[-73.84878,40.79454],[-73.84903,40.79434],[-73.84908,40.79415],[-73.84886,40.79359],[-73.84906,40.79336],[-73.84934,40.79337],[-73.85001,40.7936],[-73.85097,40.79386],[-73.85159,40.79409],[-73.85262,40.79475],[-73.85264,40.79454],[-73.85277,40.79439],[-73.85304,40.79426],[-73.85353,40.79414],[-73.85374,40.79384],[-73.85363,40.79315],[-73.85377,40.7925],[-73.85374,40.79229],[-73.85291,40.79159],[-73.85266,40.79126],[-73.8528,40.79098],[-73.85355,40.79068],[-73.85445,40.79028],[-73.85461,40.7895],[-73.85477,40.78901],[-73.8548,40.7886],[-73.85463,40.78842],[-73.85435,40.78831],[-73.85359,40.78836],[-73.85284,40.78834],[-73.85284,40.78821],[-73.85323,40.78789],[-73.85354,40.78782],[-73.8545,40.78773],[-73.85473,40.78778],[-73.85542,40.78769],[-73.85595,40.78768],[-73.85617,40.78749],[-73.85619,40.78716],[-73.8565,40.78696],[-73.85665,40.78672],[-73.85701,40.78665],[-73.85755,40.78694],[-73.85809,40.78706],[-73.85843,40.78681],[-73.8587,40.78649],[-73.85859,40.78615],[-73.859,40.786],[-73.85911,40.78544],[-73.85899,40.7852],[-73.85853,40.78523],[-73.85799,40.78469],[-73.85788,40.7843],[-73.85807,40.78424],[-73.85817,40.78405],[-73.85808,40.78372],[-73.85761,40.78361],[-73.85732,40.78337],[-73.8569,40.78339],[-73.85668,40.78315],[-73.85645,40.78332],[-73.85593,40.78332],[-73.85593,40.7832],[-73.85545,40.78314],[-73.85539,40.78208],[-73.85528,40.78198],[-73.8549,40.78194],[-73.85414,40.78199],[-73.85364,40.78199],[-73.85322,40.78206],[-73.85315,40.78232],[-73.85192,40.78235],[-73.85123,40.7824],[-73.85053,40.78235],[-73.85024,40.78242],[-73.84952,40.78236],[-73.84926,40.78228],[-73.84929,40.78209],[-73.84955,40.78183],[-73.8492,40.78163],[-73.84984,40.78159],[-73.84989,40.78112],[-73.84982,40.78064],[-73.84961,40.78053],[-73.84955,40.7799],[-73.84984,40.77978],[-73.84979,40.7795],[-73.85104,40.77928],[-73.85097,40.77911],[-73.84958,40.77941],[-73.84957,40.77919],[-73.8498,40.77908],[-73.8498,40.77877],[-73.84945,40.77864],[-73.84954,40.77846],[-73.84934,40.77816],[-73.84897,40.77802],[-73.84912,40.77579],[-73.84894,40.77556],[-73.84913,40.77509],[-73.84921,40.77455],[-73.84896,40.77374],[-73.84898,40.77356],[-73.84919,40.77311],[-73.84995,40.77206],[-73.84961,40.77148],[-73.84934,40.77119],[-73.8489,40.77098],[-73.84862,40.77069],[-73.84859,40.7705],[-73.84873,40.77011],[-73.84899,40.77003],[-73.84908,40.77019],[-73.84976,40.76996],[-73.8495,40.76951],[-73.84882,40.76974],[-73.84893,40.76991],[-73.84873,40.76999],[-73.8486,40.76982],[-73.84872,40.76955],[-73.84892,40.76941],[-73.84901,40.76922],[-73.84883,40.76875],[-73.84829,40.76839],[-73.84857,40.76809],[-73.84821,40.76764],[-73.84781,40.76677],[-73.84723,40.76631],[-73.84685,40.76626],[-73.84652,40.7663],[-73.84528,40.76567],[-73.84491,40.76553],[-73.84449,40.76546],[-73.84395,40.7655],[-73.84371,40.76568],[-73.84347,40.76565],[-73.84296,40.76586],[-73.84268,40.76583],[-73.84144,40.76611],[-73.84031,40.7663],[-73.84022,40.76653],[-73.84001,40.76662],[-73.8399,40.76682],[-73.83994,40.76706],[-73.83959,40.76711],[-73.8395,40.76702],[-73.83969,40.76682],[-73.8397,40.76639],[-73.83953,40.76614],[-73.83913,40.76599],[-73.83958,40.76525],[-73.83993,40.76535],[-73.84046,40.7653],[-73.84053,40.76539],[-73.84231,40.76483],[-73.84273,40.76463],[-73.84298,40.76442],[-73.84305,40.7641],[-73.84298,40.76383],[-73.84307,40.76359],[-73.84412,40.76314],[-73.84468,40.76275],[-73.84523,40.76244],[-73.84671,40.76135],[-73.84796,40.76055],[-73.84869,40.76014],[-73.84891,40.76028],[-73.84917,40.7603],[-73.84981,40.76127],[-73.85207,40.76039],[-73.85182,40.76035],[-73.84987,40.7611],[-73.8493,40.76024],[-73.84971,40.75984],[-73.85006,40.75964],[-73.85042,40.75951],[-73.85095,40.75942],[-73.85144,40.75942],[-73.85159,40.75936],[-73.85201,40.75957],[-73.8521,40.75968],[-73.85278,40.75997],[-73.85372,40.76025],[-73.85425,40.76025],[-73.85466,40.76017],[-73.8553,40.76065],[-73.85627,40.7609],[-73.85748,40.76131],[-73.85859,40.76192],[-73.85819,40.76237],[-73.85663,40.76163],[-73.85661,40.76165],[-73.85818,40.7624],[-73.8568,40.76398],[-73.85684,40.764],[-73.85862,40.76194],[-73.85892,40.76212],[-73.85892,40.76241],[-73.85908,40.76252],[-73.85941,40.76248],[-73.85975,40.76288],[-73.86043,40.76387],[-73.86154,40.76534],[-73.86217,40.76605],[-73.86224,40.76628],[-73.86272,40.76667],[-73.86269,40.76688],[-73.86182,40.76694],[-73.86143,40.76691],[-73.861,40.76717],[-73.86093,40.76694],[-73.86056,40.767],[-73.86017,40.76694],[-73.85983,40.76703],[-73.85937,40.76708],[-73.85877,40.76735],[-73.85805,40.76809],[-73.85768,40.76828],[-73.85705,40.76914],[-73.85664,40.76894],[-73.85631,40.76888],[-73.85615,40.76899],[-73.85621,40.7692],[-73.85669,40.76939],[-73.85745,40.76981],[-73.85819,40.77029],[-73.8579,40.77044],[-73.85765,40.77038],[-73.85738,40.77057],[-73.85676,40.77031],[-73.85642,40.77035],[-73.85566,40.77115],[-73.85505,40.77193],[-73.85505,40.7722],[-73.85551,40.77244],[-73.8569,40.77306],[-73.85774,40.77338],[-73.8584,40.77372],[-73.85894,40.77396],[-73.86216,40.77552],[-73.86471,40.77673],[-73.86513,40.77697],[-73.86615,40.77759],[-73.86633,40.77764],[-73.86793,40.77839],[-73.86826,40.77851],[-73.87016,40.7795],[-73.87019,40.77955],[-73.87119,40.78],[-73.87218,40.78053],[-73.87256,40.78082],[-73.87146,40.78213],[-73.87048,40.78231],[-73.86942,40.78359],[-73.86987,40.78509],[-73.86813,40.78723],[-73.86817,40.78726],[-73.86923,40.78597],[-73.86978,40.78534],[-73.87125,40.78604],[-73.87484,40.78169],[-73.87516,40.78151],[-73.87834,40.78303],[-73.87931,40.78185],[-73.87905,40.78173],[-73.87871,40.78059],[-73.87913,40.78068],[-73.87947,40.78086],[-73.87973,40.78066],[-73.88075,40.78057],[-73.88139,40.7806],[-73.88168,40.7805],[-73.88203,40.78049],[-73.88232,40.78036],[-73.88288,40.78024],[-73.88385,40.78026],[-73.88445,40.78016],[-73.88493,40.77994],[-73.88512,40.77906],[-73.88505,40.77878],[-73.88522,40.77866],[-73.88505,40.77841],[-73.88476,40.77725],[-73.88441,40.77555],[-73.88477,40.77533],[-73.88485,40.7751],[-73.88466,40.77448],[-73.88432,40.77418],[-73.88768,40.77382],[-73.8878,40.77371],[-73.88945,40.77353],[-73.88975,40.77372],[-73.89019,40.77365],[-73.89007,40.77396],[-73.88989,40.77402],[-73.88961,40.77485],[-73.88947,40.77554],[-73.88952,40.77594],[-73.89002,40.77725],[-73.89009,40.77778],[-73.89047,40.7777],[-73.89056,40.7774],[-73.89095,40.77728],[-73.89112,40.77713],[-73.89145,40.77651],[-73.89177,40.77659],[-73.89213,40.77709],[-73.89252,40.77741],[-73.89218,40.77772],[-73.8912,40.77856],[-73.8913,40.77892],[-73.89151,40.7791],[-73.89167,40.77949],[-73.89182,40.77959],[-73.89248,40.77952],[-73.89253,40.77977],[-73.89174,40.78041],[-73.8916,40.78057],[-73.89168,40.78086],[-73.89188,40.7809],[-73.89196,40.78107],[-73.89301,40.7818],[-73.89224,40.78241],[-73.89214,40.78243],[-73.89172,40.78214],[-73.89165,40.7822],[-73.89275,40.78297],[-73.89281,40.78291],[-73.8923,40.78253],[-73.89231,40.78247],[-73.89306,40.78185],[-73.89339,40.78204],[-73.8938,40.78237],[-73.89419,40.78247],[-73.8946,40.78216],[-73.89528,40.78154],[-73.89542,40.78172],[-73.89477,40.78225],[-73.89542,40.78272],[-73.89558,40.78279],[-73.89606,40.78316],[-73.89478,40.78387],[-73.89471,40.78405],[-73.89711,40.78272],[-73.89719,40.78281],[-73.89865,40.782],[-73.89948,40.78217],[-73.90035,40.78216],[-73.90035,40.78207],[-73.90122,40.78182],[-73.90129,40.78186],[-73.90204,40.7812],[-73.90215,40.78078],[-73.90218,40.78036],[-73.90234,40.78019],[-73.90268,40.78035],[-73.90268,40.78059],[-73.90251,40.78111],[-73.90217,40.78179],[-73.90195,40.78202],[-73.90172,40.78213],[-73.90115,40.78271],[-73.89875,40.78278],[-73.89697,40.78416],[-73.89708,40.78425],[-73.89583,40.78522],[-73.89624,40.78574],[-73.89604,40.7858],[-73.89622,40.78602],[-73.89638,40.78591],[-73.89694,40.78663],[-73.89725,40.78675],[-73.89783,40.78718],[-73.89962,40.7884],[-73.90033,40.78901],[-73.90077,40.78914],[-73.9017,40.78932],[-73.9024,40.78955],[-73.90251,40.78947],[-73.9065,40.79018],[-73.90678,40.79037],[-73.90986,40.79095],[-73.91113,40.79011],[-73.91125,40.78974],[-73.91162,40.78959],[-73.91177,40.78972],[-73.91208,40.78952],[-73.91195,40.7894],[-73.91223,40.78918],[-73.9126,40.78938],[-73.91424,40.78786],[-73.91559,40.78643],[-73.91526,40.78619],[-73.91542,40.78606],[-73.91575,40.78611],[-73.91683,40.78519],[-73.91718,40.78455],[-73.91717,40.78419],[-73.91774,40.78408],[-73.91819,40.78393],[-73.91909,40.78337],[-73.92098,40.78177],[-73.9221,40.78085],[-73.92263,40.78057],[-73.92296,40.78044],[-73.92319,40.78025],[-73.92423,40.7791],[-73.92482,40.77876],[-73.92557,40.77846],[-73.92632,40.77824],[-73.92828,40.7769],[-73.9286,40.77659],[-73.92988,40.77622],[-73.93063,40.77659],[-73.93107,40.77726],[-73.93105,40.77744],[-73.93179,40.77787],[-73.93272,40.77804],[-73.93278,40.77792],[-73.93391,40.77812],[-73.93474,40.77808],[-73.93508,40.77794],[-73.93585,40.77721],[-73.93609,40.77718],[-73.93638,40.77692],[-73.93705,40.77587],[-73.93766,40.77509],[-73.93786,40.77409],[-73.93781,40.77356],[-73.93747,40.77253],[-73.93481,40.77173],[-73.93483,40.77158],[-73.93443,40.77146],[-73.93453,40.77118],[-73.9349,40.77127],[-73.93501,40.77116],[-73.93515,40.77054],[-73.9347,40.77043],[-73.93489,40.77004],[-73.93524,40.76968],[-73.93574,40.76937],[-73.93617,40.76952],[-73.9364,40.76948],[-73.93671,40.76925],[-73.93681,40.7689],[-73.93758,40.76892],[-73.9382,40.76873],[-73.93896,40.76796],[-73.93937,40.76816],[-73.93984,40.76799],[-73.94035,40.76765],[-73.94046,40.76753],[-73.94131,40.76692],[-73.9435,40.7645],[-73.94473,40.76286],[-73.9457,40.76149],[-73.94596,40.76129],[-73.94783,40.75899],[-73.95088,40.75517],[-73.95102,40.75509],[-73.95137,40.75452],[-73.95208,40.75376],[-73.95217,40.7537],[-73.95297,40.75275],[-73.95394,40.75175],[-73.95465,40.75083],[-73.95452,40.75059],[-73.95507,40.74963],[-73.9552,40.74968],[-73.95513,40.74993],[-73.95535,40.75001],[-73.95546,40.74967],[-73.95576,40.7496],[-73.95632,40.74908],[-73.95478,40.74843],[-73.95305,40.74809],[-73.95318,40.74774],[-73.95485,40.74804],[-73.95679,40.74884],[-73.95832,40.74707],[-73.95867,40.74664],[-73.95865,40.74654],[-73.95899,40.74607],[-73.95838,40.74595],[-73.9584,40.74572],[-73.95857,40.74569],[-73.95895,40.74577],[-73.9593,40.74558],[-73.95931,40.74536],[-73.95845,40.74512],[-73.95849,40.74499],[-73.95965,40.74522],[-73.95965,40.74514],[-73.95864,40.74495],[-73.95877,40.74456],[-73.95936,40.74421],[-73.95975,40.7439],[-73.95978,40.7435],[-73.96022,40.74356],[-73.96065,40.74339],[-73.96097,40.74275],[-73.96109,40.74278],[-73.96155,40.74199],[-73.96117,40.74189],[-73.96107,40.74163],[-73.96122,40.74111],[-73.9618,40.7411],[-73.96191,40.74087],[-73.96185,40.74072],[-73.96127,40.74054],[-73.96145,40.74034],[-73.96159,40.74],[-73.94147,40.74],[-73.94119,40.74029],[-73.94008,40.74206],[-73.93965,40.74273],[-73.94015,40.74283],[-73.94002,40.74321],[-73.93859,40.74293],[-73.93867,40.74253],[-73.93911,40.74262],[-73.94028,40.7408],[-73.94056,40.74042],[-73.94036,40.74034],[-73.94067,40.74]]]},"properties":{"n":"Queens","f":0}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-73.89681,40.79581],[-73.89678,40.79633],[-73.89713,40.7968],[-73.89788,40.79712],[-73.89852,40.79694],[-73.89919,40.7965],[-73.89895,40.79623],[-73.89857,40.79607],[-73.89797,40.79565],[-73.89724,40.79572],[-73.89694,40.79564],[-73.89681,40.79581]]],[[[-73.87287,40.78598],[-73.87279,40.78608],[-73.87226,40.78642],[-73.87211,40.78647],[-73.87163,40.7868],[-73.87137,40.78727],[-73.87081,40.7879],[-73.87079,40.78803],[-73.87092,40.78847],[-73.87095,40.78895],[-73.87103,40.78943],[-73.8712,40.79],[-73.87136,40.79025],[-73.87175,40.79066],[-73.87216,40.791],[-73.87293,40.79148],[-73.87387,40.79185],[-73.87413,40.79188],[-73.87492,40.7923],[-73.87584,40.79316],[-73.87653,40.79352],[-73.87696,40.79381],[-73.87789,40.79432],[-73.87847,40.79456],[-73.87976,40.79488],[-73.88038,40.79492],[-73.88127,40.79505],[-73.88171,40.79508],[-73.88238,40.79524],[-73.88283,40.79546],[-73.88317,40.79553],[-73.88362,40.79595],[-73.88392,40.7958],[-73.88422,40.79612],[-73.8847,40.7965],[-73.88531,40.79706],[-73.88649,40.79794],[-73.88719,40.7983],[-73.88767,40.79838],[-73.88823,40.79824],[-73.88839,40.79857],[-73.88856,40.79835],[-73.88835,40.79814],[-73.88886,40.79787],[-73.88921,40.7978],[-73.89012,40.79789],[-73.89017,40.79797],[-73.89061,40.79777],[-73.89127,40.7973],[-73.89139,40.79714],[-73.89179,40.79677],[-73.89262,40.79384],[-73.89282,40.79282],[-73.89218,40.79039],[-73.89197,40.79024],[-73.89161,40.79016],[-73.89092,40.79023],[-73.89057,40.79011],[-73.8903,40.78988],[-73.89013,40.78964],[-73.88989,40.78901],[-73.8898,40.78865],[-73.8894,40.78779],[-73.88905,40.78737],[-73.88831,40.78701],[-73.88692,40.78673],[-73.88596,40.78675],[-73.88577,40.78668],[-73.88522,40.78663],[-73.87831,40.78536],[-73.87776,40.78558],[-73.87677,40.78581],[-73.87556,40.78588],[-73.87484,40.78586],[-73.87351,40.78575],[-73.87309,40.78586],[-73.87288,40.78596],[-73.87287,40.78598]]],[[[-73.89833,40.80241],[-73.89939,40.80194],[-73.89949,40.8009],[-73.89972,40.8008],[-73.89979,40.79951],[-73.90021,40.79926],[-73.89902,40.79917],[-73.89864,40.7991],[-73.89647,40.80079],[-73.89833,40.80241]]],[[[-73.80222,40.84163],[-73.80368,40.84226],[-73.80393,40.84259],[-73.80681,40.84249],[-73.80695,40.84146],[-73.80529,40.84114],[-73.80264,40.84108],[-73.80222,40.84163]]],[[[-73.90893,40.87216],[-73.90865,40.87139],[-73.90894,40.87102],[-73.90927,40.86955],[-73.9095,40.86883],[-73.91017,40.86719],[-73.91036,40.86688],[-73.91035,40.86674],[-73.91091,40.86594],[-73.91268,40.86402],[-73.91253,40.8638],[-73.91227,40.86363],[-73.91276,40.86303],[-73.91341,40.86337],[-73.91423,40.86249],[-73.91462,40.8621],[-73.91472,40.86185],[-73.91576,40.86065],[-73.91581,40.86047],[-73.91691,40.85927],[-73.91721,40.85893],[-73.91776,40.85871],[-73.91957,40.85684],[-73.92031,40.85593],[-73.92053,40.85569],[-73.92057,40.85551],[-73.9203,40.85525],[-73.92037,40.85517],[-73.9208,40.85538],[-73.92151,40.85451],[-73.92134,40.85432],[-73.92154,40.85412],[-73.92174,40.85422],[-73.92256,40.85319],[-73.92395,40.85122],[-73.92385,40.85118],[-73.92422,40.85057],[-73.92445,40.85009],[-73.92465,40.84978],[-73.92577,40.84842],[-73.92603,40.84807],[-73.9263,40.84787],[-73.92663,40.84739],[-73.92683,40.84729],[-73.92693,40.84692],[-73.92734,40.84646],[-73.92742,40.84626],[-73.92767,40.84603],[-73.92787,40.8456],[-73.92805,40.84546],[-73.92827,40.84498],[-73.92862,40.84468],[-73.92918,40.8432],[-73.92919,40.84282],[-73.92938,40.84247],[-73.92958,40.84228],[-73.92959,40.84208],[-73.93037,40.84062],[-73.93048,40.84046],[-73.93043,40.84023],[-73.93052,40.83993],[-73.93075,40.83962],[-73.9315,40.83832],[-73.93187,40.83764],[-73.93236,40.83699],[-73.93266,40.83647],[-73.933,40.83568],[-73.93314,40.83519],[-73.9332,40.83477],[-73.93346,40.83364],[-73.9335,40.83312],[-73.93361,40.83279],[-73.93355,40.83151],[-73.93348,40.83122],[-73.93333,40.83003],[-73.93306,40.82809],[-73.93296,40.82692],[-73.93282,40.82561],[-73.93277,40.82546],[-73.93247,40.82158],[-73.93239,40.8195],[-73.93234,40.81763],[-73.93238,40.81465],[-73.93248,40.81342],[-73.93263,40.81191],[-73.93256,40.81089],[-73.93269,40.81058],[-73.93287,40.81041],[-73.93286,40.81012],[-73.93259,40.81005],[-73.93264,40.80938],[-73.93253,40.80882],[-73.93227,40.80834],[-73.93116,40.80713],[-73.93052,40.80659],[-73.93054,40.80647],[-73.93005,40.8059],[-73.92873,40.8041],[-73.92848,40.80419],[-73.92837,40.80403],[-73.92766,40.80401],[-73.92728,40.80351],[-73.92744,40.80328],[-73.92731,40.80321],[-73.92763,40.8027],[-73.92666,40.80241],[-73.92423,40.80255],[-73.92359,40.80252],[-73.92293,40.80237],[-73.92204,40.80188],[-73.92133,40.80129],[-73.92078,40.80028],[-73.92044,40.7998],[-73.92024,40.79961],[-73.9188,40.79888],[-73.91617,40.79783],[-73.91513,40.79736],[-73.91372,40.79679],[-73.91224,40.79671],[-73.91169,40.79662],[-73.9111,40.79689],[-73.91071,40.7972],[-73.91032,40.79743],[-73.90995,40.79783],[-73.90964,40.79794],[-73.9083,40.79896],[-73.90826,40.79909],[-73.90855,40.79931],[-73.90842,40.79944],[-73.90817,40.79946],[-73.90739,40.8001],[-73.9067,40.80082],[-73.90681,40.80089],[-73.9062,40.80149],[-73.90601,40.80155],[-73.90552,40.80202],[-73.90508,40.8025],[-73.90503,40.80264],[-73.90453,40.80317],[-73.90377,40.80375],[-73.90321,40.8039],[-73.90293,40.8042],[-73.90252,40.80446],[-73.90244,40.80442],[-73.90216,40.8049],[-73.90205,40.80478],[-73.90126,40.80488],[-73.90097,40.80488],[-73.90053,40.80501],[-73.89974,40.80517],[-73.89902,40.80536],[-73.89853,40.80543],[-73.89813,40.80564],[-73.89829,40.8061],[-73.89801,40.80617],[-73.89739,40.80623],[-73.89731,40.80608],[-73.8962,40.80624],[-73.89622,40.80648],[-73.89551,40.8066],[-73.89529,40.80684],[-73.8951,40.80686],[-73.89484,40.80572],[-73.89463,40.80623],[-73.89384,40.80624],[-73.89338,40.8063],[-73.89198,40.80639],[-73.89179,40.80562],[-73.89144,40.80566],[-73.8915,40.80593],[-73.89058,40.80587],[-73.89006,40.8057],[-73.88985,40.80586],[-73.88954,40.80581],[-73.89015,40.80496],[-73.89,40.80489],[-73.88944,40.80544],[-73.88928,40.80518],[-73.88883,40.80485],[-73.88859,40.80479],[-73.88796,40.805],[-73.88763,40.80467],[-73.88753,40.8044],[-73.88725,40.80419],[-73.88727,40.80395],[-73.88672,40.80353],[-73.88616,40.80318],[-73.88591,40.8028],[-73.8856,40.80257],[-73.88526,40.80241],[-73.88505,40.80213],[-73.88399,40.8019],[-73.88369,40.80216],[-73.88297,40.80228],[-73.88107,40.80254],[-73.88005,40.80276],[-73.87963,40.80274],[-73.87921,40.8028],[-73.87843,40.8027],[-73.87823,40.80265],[-73.87806,40.80219],[-73.87797,40.80171],[-73.87808,40.80167],[-73.87814,40.80132],[-73.87593,40.80108],[-73.87586,40.80146],[-73.87526,40.8014],[-73.87473,40.80126],[-73.87468,40.80098],[-73.87355,40.80085],[-73.8727,40.80117],[-73.87258,40.80101],[-73.87263,40.80079],[-73.87288,40.80084],[-73.87298,40.80025],[-73.87235,40.80018],[-73.87224,40.80076],[-73.87247,40.80079],[-73.87238,40.80129],[-73.87174,40.80155],[-73.87152,40.80187],[-73.86979,40.80413],[-73.86846,40.80594],[-73.86811,40.80675],[-73.87055,40.81124],[-73.87047,40.81146],[-73.87057,40.81209],[-73.87096,40.81215],[-73.87166,40.81325],[-73.8718,40.81332],[-73.87219,40.81367],[-73.8725,40.81389],[-73.87446,40.81465],[-73.87673,40.81539],[-73.87652,40.81613],[-73.87172,40.81492],[-73.87078,40.81449],[-73.86977,40.81342],[-73.86869,40.81185],[-73.86766,40.81058],[-73.8644,40.81028],[-73.86265,40.81001],[-73.86089,40.80969],[-73.86055,40.8096],[-73.86014,40.80939],[-73.85982,40.80911],[-73.85965,40.80887],[-73.85945,40.80819],[-73.85932,40.80821],[-73.85941,40.80886],[-73.85996,40.80948],[-73.86013,40.80961],[-73.85947,40.80991],[-73.85908,40.80998],[-73.85895,40.81027],[-73.85877,40.80923],[-73.85839,40.80826],[-73.85866,40.80683],[-73.85908,40.80684],[-73.85922,40.80703],[-73.85926,40.80754],[-73.8594,40.80753],[-73.85937,40.80668],[-73.85919,40.80627],[-73.85897,40.80597],[-73.85885,40.80601],[-73.85909,40.80644],[-73.85893,40.80667],[-73.85861,40.8067],[-73.85839,40.80641],[-73.85831,40.806],[-73.85851,40.80582],[-73.85813,40.80547],[-73.85683,40.80491],[-73.85668,40.805],[-73.85722,40.80524],[-73.85712,40.80533],[-73.85652,40.80524],[-73.85613,40.80528],[-73.8556,40.80506],[-73.85556,40.80479],[-73.85581,40.80468],[-73.8564,40.80495],[-73.85663,40.80483],[-73.85585,40.80452],[-73.85539,40.80446],[-73.8546,40.80455],[-73.85407,40.80446],[-73.85205,40.8046],[-73.85147,40.8046],[-73.85119,40.80449],[-73.85065,40.80448],[-73.85015,40.80453],[-73.84998,40.80506],[-73.84921,40.80502],[-73.84895,40.80476],[-73.8487,40.80473],[-73.84808,40.80492],[-73.84767,40.80517],[-73.84749,40.80545],[-73.84754,40.80593],[-73.84763,40.80601],[-73.84812,40.80613],[-73.84838,40.80636],[-73.8484,40.80652],[-73.84828,40.80685],[-73.84842,40.80737],[-73.84878,40.80764],[-73.84939,40.80788],[-73.84945,40.80802],[-73.84871,40.80824],[-73.84876,40.80834],[-73.84961,40.80812],[-73.84987,40.80834],[-73.84997,40.80858],[-73.84998,40.80903],[-73.85004,40.80915],[-73.84998,40.80948],[-73.84971,40.81014],[-73.84953,40.81028],[-73.84942,40.81059],[-73.84917,40.81092],[-73.84937,40.81134],[-73.84908,40.81183],[-73.84903,40.81212],[-73.84946,40.81262],[-73.84986,40.81287],[-73.85041,40.8131],[-73.85099,40.81348],[-73.85206,40.81373],[-73.85266,40.81372],[-73.85313,40.81354],[-73.85347,40.81348],[-73.85443,40.81372],[-73.85505,40.81407],[-73.85532,40.81416],[-73.85515,40.81437],[-73.85484,40.81409],[-73.85435,40.81386],[-73.85374,40.81365],[-73.85337,40.81359],[-73.85287,40.81369],[-73.85289,40.81388],[-73.85261,40.81396],[-73.85265,40.81436],[-73.85247,40.81428],[-73.85114,40.8144],[-73.8506,40.81393],[-73.85041,40.81358],[-73.85005,40.81349],[-73.84939,40.81324],[-73.84876,40.81291],[-73.84821,40.81246],[-73.8477,40.81146],[-73.84758,40.81128],[-73.84747,40.8109],[-73.8472,40.81058],[-73.84689,40.81052],[-73.84617,40.81068],[-73.84591,40.81133],[-73.84577,40.81158],[-73.84521,40.81189],[-73.84487,40.81275],[-73.84439,40.81365],[-73.84418,40.81419],[-73.84418,40.81436],[-73.84377,40.81514],[-73.84374,40.81532],[-73.84358,40.81547],[-73.84317,40.81605],[-73.84306,40.81656],[-73.84237,40.81749],[-73.84209,40.81806],[-73.84213,40.81846],[-73.84199,40.81877],[-73.84157,40.81894],[-73.84129,40.81916],[-73.84104,40.81923],[-73.84062,40.81955],[-73.84028,40.81963],[-73.84,40.81994],[-73.83997,40.82018],[-73.8401,40.82032],[-73.83998,40.82079],[-73.83988,40.8209],[-73.83991,40.82115],[-73.83983,40.82157],[-73.84003,40.82207],[-73.84002,40.82219],[-73.84042,40.823],[-73.84045,40.82335],[-73.84087,40.82415],[-73.84101,40.82424],[-73.84107,40.82453],[-73.8417,40.82577],[-73.84232,40.82719],[-73.84253,40.82753],[-73.84272,40.82828],[-73.84303,40.82894],[-73.84304,40.82931],[-73.84311,40.82979],[-73.84294,40.83012],[-73.8427,40.83075],[-73.84276,40.83082],[-73.84234,40.8313],[-73.84221,40.83155],[-73.84182,40.83173],[-73.84018,40.83304],[-73.83992,40.83332],[-73.83959,40.83404],[-73.83953,40.83437],[-73.83941,40.8346],[-73.83955,40.83486],[-73.8397,40.83558],[-73.83978,40.83566],[-73.83984,40.83612],[-73.83986,40.83668],[-73.83995,40.83758],[-73.83992,40.83778],[-73.84,40.83825],[-73.84013,40.83861],[-73.84007,40.83875],[-73.84027,40.83921],[-73.8403,40.83952],[-73.83972,40.83957],[-73.83959,40.8388],[-73.83919,40.83871],[-73.83916,40.83846],[-73.83929,40.83804],[-73.83919,40.83711],[-73.83923,40.83674],[-73.83896,40.83501],[-73.83893,40.83443],[-73.83883,40.83411],[-73.83883,40.83381],[-73.839,40.83338],[-73.83918,40.83316],[-73.83943,40.83298],[-73.84024,40.8322],[-73.84075,40.83178],[-73.84085,40.83175],[-73.84189,40.83071],[-73.84223,40.82983],[-73.84233,40.82907],[-73.84222,40.82834],[-73.84194,40.82789],[-73.84146,40.82696],[-73.84132,40.82677],[-73.84111,40.82615],[-73.84067,40.82548],[-73.84027,40.82476],[-73.84008,40.82425],[-73.83974,40.82411],[-73.83961,40.82386],[-73.83958,40.82343],[-73.83945,40.82327],[-73.83945,40.82292],[-73.83921,40.82288],[-73.83905,40.82269],[-73.83907,40.82225],[-73.83891,40.82222],[-73.83901,40.82195],[-73.83893,40.82133],[-73.839,40.8207],[-73.839,40.82017],[-73.83906,40.8198],[-73.83881,40.81974],[-73.83879,40.81953],[-73.83893,40.819],[-73.83921,40.81889],[-73.84008,40.81786],[-73.84007,40.81755],[-73.84019,40.81719],[-73.83997,40.8167],[-73.83974,40.81645],[-73.83973,40.81623],[-73.83954,40.81582],[-73.83962,40.81538],[-73.83953,40.81518],[-73.83957,40.81449],[-73.83966,40.81392],[-73.84002,40.81362],[-73.84033,40.81314],[-73.84029,40.81286],[-73.84043,40.81254],[-73.84026,40.81203],[-73.8403,40.8117],[-73.84026,40.81144],[-73.83957,40.81038],[-73.83945,40.81024],[-73.83919,40.80974],[-73.83897,40.80951],[-73.83854,40.80871],[-73.83848,40.80849],[-73.83824,40.80818],[-73.8381,40.80781],[-73.83804,40.80743],[-73.83807,40.80709],[-73.838,40.80696],[-73.83744,40.8062],[-73.83691,40.80593],[-73.83589,40.80566],[-73.83531,40.80544],[-73.83457,40.80522],[-73.83354,40.80503],[-73.83275,40.80495],[-73.83169,40.80495],[-73.83161,40.80513],[-73.83167,40.8054],[-73.83187,40.8057],[-73.83206,40.80636],[-73.83163,40.80667],[-73.8318,40.80674],[-73.83201,40.80709],[-73.83221,40.80773],[-73.83219,40.80837],[-73.83209,40.80876],[-73.83169,40.80949],[-73.83135,40.80991],[-73.83064,40.81054],[-73.83002,40.81092],[-73.82951,40.81114],[-73.82879,40.81134],[-73.82822,40.81143],[-73.82725,40.81143],[-73.8264,40.81129],[-73.82506,40.81183],[-73.8246,40.81177],[-73.82454,40.81199],[-73.82422,40.81212],[-73.82356,40.81228],[-73.82325,40.81241],[-73.82273,40.81251],[-73.82264,40.81258],[-73.82162,40.81283],[-73.82146,40.81282],[-73.82118,40.81295],[-73.82059,40.81302],[-73.82049,40.81284],[-73.82011,40.81286],[-73.82007,40.81305],[-73.81982,40.81318],[-73.81874,40.81343],[-73.81792,40.81355],[-73.81759,40.81355],[-73.81675,40.81371],[-73.81648,40.81385],[-73.81588,40.81377],[-73.81576,40.81357],[-73.81551,40.81351],[-73.81502,40.81354],[-73.81427,40.81351],[-73.81389,40.81359],[-73.81347,40.81339],[-73.81313,40.81333],[-73.81277,40.81316],[-73.81194,40.81303],[-73.81157,40.81305],[-73.81085,40.81287],[-73.81027,40.813],[-73.80992,40.81293],[-73.80933,40.81264],[-73.80857,40.81216],[-73.80811,40.81179],[-73.80747,40.81112],[-73.80714,40.81066],[-73.80621,40.81005],[-73.80567,40.8098],[-73.80468,40.80923],[-73.80405,40.80875],[-73.80393,40.80853],[-73.80369,40.80857],[-73.80359,40.80876],[-73.80306,40.80904],[-73.8025,40.80911],[-73.80195,40.809],[-73.80136,40.80868],[-73.80058,40.80831],[-73.8,40.80792],[-73.8,40.8097],[-73.80011,40.80971],[-73.80147,40.81014],[-73.80116,40.81059],[-73.80136,40.81071],[-73.80205,40.81016],[-73.80224,40.8102],[-73.80273,40.81063],[-73.80317,40.81127],[-73.80335,40.81163],[-73.80361,40.81194],[-73.8039,40.81214],[-73.80439,40.81223],[-73.8048,40.81273],[-73.80505,40.81289],[-73.80519,40.81314],[-73.80517,40.81369],[-73.80532,40.81478],[-73.80567,40.81521],[-73.80659,40.81562],[-73.80677,40.81598],[-73.80695,40.81621],[-73.80705,40.81653],[-73.80661,40.81658],[-73.80633,40.81614],[-73.8062,40.81629],[-73.80585,40.81601],[-73.80515,40.81567],[-73.80472,40.81523],[-73.80431,40.81459],[-73.80418,40.81459],[-73.80352,40.81395],[-73.8032,40.81351],[-73.80325,40.8132],[-73.80351,40.81294],[-73.80365,40.81258],[-73.80314,40.81246],[-73.80277,40.81246],[-73.80251,40.81254],[-73.80212,40.81278],[-73.80146,40.81294],[-73.80132,40.81326],[-73.80092,40.81376],[-73.80049,40.81387],[-73.80011,40.81403],[-73.8,40.81431],[-73.8,40.81744],[-73.80057,40.8177],[-73.80059,40.81794],[-73.80081,40.81809],[-73.80111,40.81811],[-73.80188,40.81836],[-73.80204,40.81847],[-73.80247,40.81854],[-73.80262,40.81827],[-73.80276,40.81823],[-73.80337,40.81825],[-73.80379,40.81842],[-73.80441,40.81883],[-73.80573,40.82018],[-73.80599,40.82082],[-73.80596,40.82143],[-73.80582,40.82167],[-73.80586,40.8219],[-73.80621,40.82261],[-73.80666,40.82342],[-73.80666,40.82373],[-73.80679,40.82399],[-73.8067,40.82416],[-73.80678,40.82438],[-73.80669,40.82464],[-73.80682,40.825],[-73.807,40.82532],[-73.80771,40.82589],[-73.80783,40.82577],[-73.80859,40.82585],[-73.80878,40.8258],[-73.80909,40.82587],[-73.80925,40.82564],[-73.80966,40.82528],[-73.81085,40.82487],[-73.81119,40.82461],[-73.81159,40.82449],[-73.81177,40.82434],[-73.81202,40.82433],[-73.81232,40.82441],[-73.81272,40.82478],[-73.81281,40.82473],[-73.81279,40.82441],[-73.81286,40.82428],[-73.81319,40.82414],[-73.81327,40.82397],[-73.81378,40.824],[-73.81393,40.82414],[-73.81404,40.82448],[-73.81336,40.82475],[-73.81308,40.82495],[-73.81328,40.82516],[-73.81374,40.82527],[-73.81384,40.82539],[-73.81381,40.8256],[-73.81395,40.82573],[-73.81399,40.82607],[-73.81373,40.82626],[-73.81372,40.82652],[-73.81389,40.82666],[-73.8138,40.82684],[-73.8136,40.82691],[-73.81328,40.82722],[-73.81265,40.82756],[-73.81272,40.82773],[-73.81171,40.82801],[-73.8103,40.82799],[-73.8101,40.82782],[-73.80997,40.82793],[-73.81,40.82825],[-73.81073,40.82829],[-73.81208,40.82828],[-73.81275,40.82825],[-73.81287,40.82837],[-73.8128,40.82859],[-73.81313,40.82869],[-73.81314,40.82893],[-73.81334,40.82898],[-73.81371,40.82958],[-73.81389,40.82978],[-73.81382,40.82997],[-73.81416,40.83021],[-73.81451,40.83061],[-73.81476,40.83082],[-73.81495,40.83119],[-73.81497,40.83142],[-73.81512,40.83171],[-73.81529,40.83188],[-73.81537,40.8322],[-73.81549,40.8323],[-73.81564,40.8328],[-73.81576,40.83297],[-73.81578,40.83341],[-73.81594,40.83368],[-73.81604,40.83417],[-73.81601,40.83448],[-73.81608,40.83459],[-73.816,40.83498],[-73.81609,40.83506],[-73.81606,40.83577],[-73.81585,40.8359],[-73.81606,40.83603],[-73.8162,40.83644],[-73.81616,40.83659],[-73.81634,40.83676],[-73.81639,40.83694],[-73.81645,40.83777],[-73.81629,40.83793],[-73.81626,40.83826],[-73.81585,40.83866],[-73.81478,40.83908],[-73.8147,40.83945],[-73.81473,40.83968],[-73.81497,40.84008],[-73.81507,40.84066],[-73.81525,40.84106],[-73.81533,40.84149],[-73.81557,40.84175],[-73.81556,40.8421],[-73.81541,40.84239],[-73.81572,40.84254],[-73.81591,40.84287],[-73.81615,40.84301],[-73.81635,40.84333],[-73.81644,40.84367],[-73.81669,40.84398],[-73.81719,40.84392],[-73.81751,40.84423],[-73.8175,40.84437],[-73.8171,40.84427],[-73.81692,40.84409],[-73.8165,40.84412],[-73.81631,40.84398],[-73.81612,40.84404],[-73.81597,40.84422],[-73.81596,40.84441],[-73.8157,40.84439],[-73.81541,40.84416],[-73.8152,40.8439],[-73.81515,40.84369],[-73.81493,40.84343],[-73.81434,40.84313],[-73.81427,40.84338],[-73.81402,40.84352],[-73.81348,40.84361],[-73.81336,40.84385],[-73.81343,40.84419],[-73.81365,40.84444],[-73.81394,40.84446],[-73.81415,40.8446],[-73.81414,40.84482],[-73.81372,40.84505],[-73.81355,40.84497],[-73.81285,40.84492],[-73.81255,40.84495],[-73.81282,40.84426],[-73.81266,40.84421],[-73.81234,40.84513],[-73.8117,40.84668],[-73.81184,40.84671],[-73.81219,40.84595],[-73.81254,40.84498],[-73.81286,40.84513],[-73.81324,40.84524],[-73.81346,40.84521],[-73.8138,40.84535],[-73.81403,40.84559],[-73.81315,40.84617],[-73.81319,40.84623],[-73.81399,40.84583],[-73.81421,40.84601],[-73.81503,40.8455],[-73.81509,40.8456],[-73.81468,40.84587],[-73.81442,40.84619],[-73.81466,40.84621],[-73.81492,40.84648],[-73.81507,40.84654],[-73.81551,40.84632],[-73.81572,40.84629],[-73.8161,40.84646],[-73.81617,40.84702],[-73.81606,40.84759],[-73.81578,40.84773],[-73.8159,40.84801],[-73.81563,40.84818],[-73.81552,40.84843],[-73.81532,40.84858],[-73.81536,40.84877],[-73.81513,40.84917],[-73.81552,40.84923],[-73.81573,40.84954],[-73.81625,40.85013],[-73.81627,40.85031],[-73.81597,40.85039],[-73.81605,40.85078],[-73.81697,40.85103],[-73.81712,40.85127],[-73.81707,40.85159],[-73.81721,40.85183],[-73.81713,40.85204],[-73.81713,40.85235],[-73.81701,40.85257],[-73.81693,40.85345],[-73.81679,40.85371],[-73.81641,40.85408],[-73.81231,40.85416],[-73.81273,40.85888],[-73.81382,40.86055],[-73.81485,40.8609],[-73.8148,40.86113],[-73.81526,40.86112],[-73.81549,40.86095],[-73.81568,40.86111],[-73.81588,40.861],[-73.81641,40.86118],[-73.8151,40.86306],[-73.8146,40.86309],[-73.81438,40.86325],[-73.81413,40.86373],[-73.81423,40.86386],[-73.81385,40.8639],[-73.81329,40.86324],[-73.81294,40.86322],[-73.81267,40.86309],[-73.81204,40.86267],[-73.81153,40.86263],[-73.81103,40.86243],[-73.81052,40.86202],[-73.81015,40.86156],[-73.8099,40.86116],[-73.80967,40.86091],[-73.80899,40.86037],[-73.80867,40.86007],[-73.80815,40.85942],[-73.80793,40.85908],[-73.80768,40.85854],[-73.80756,40.85863],[-73.80766,40.85892],[-73.80812,40.85953],[-73.8081,40.85996],[-73.80781,40.8602],[-73.80776,40.86039],[-73.80719,40.86035],[-73.80692,40.8602],[-73.80656,40.85982],[-73.80613,40.85988],[-73.80582,40.86004],[-73.80625,40.86143],[-73.80593,40.86194],[-73.80552,40.86193],[-73.80506,40.86177],[-73.80484,40.86161],[-73.8046,40.86122],[-73.80468,40.86081],[-73.80464,40.85997],[-73.8045,40.85944],[-73.80421,40.85896],[-73.8042,40.85849],[-73.80414,40.85784],[-73.80389,40.8569],[-73.80384,40.85649],[-73.80369,40.85613],[-73.80353,40.8556],[-73.80363,40.85534],[-73.80415,40.85519],[-73.80439,40.85505],[-73.80454,40.85474],[-73.80418,40.85334],[-73.80378,40.85274],[-73.8033,40.85218],[-73.80284,40.85161],[-73.80221,40.85073],[-73.80183,40.85013],[-73.80174,40.84986],[-73.80171,40.84936],[-73.80153,40.84886],[-73.80132,40.8486],[-73.80104,40.84837],[-73.80046,40.8481],[-73.8001,40.8483],[-73.8,40.84861],[-73.8,40.86911],[-73.8007,40.86808],[-73.80226,40.86561],[-73.80306,40.86582],[-73.803,40.86704],[-73.80385,40.86717],[-73.80465,40.86665],[-73.80487,40.86823],[-73.80593,40.86837],[-73.80673,40.86877],[-73.80695,40.86966],[-73.80781,40.86979],[-73.80754,40.87038],[-73.80839,40.87057],[-73.80842,40.87119],[-73.80574,40.86969],[-73.80588,40.86907],[-73.80554,40.86896],[-73.80483,40.86931],[-73.80422,40.869],[-73.80302,40.86916],[-73.80283,40.87008],[-73.80358,40.86995],[-73.80373,40.87096],[-73.80432,40.87116],[-73.80339,40.8725],[-73.8027,40.87221],[-73.80318,40.87168],[-73.80252,40.87051],[-73.80137,40.87146],[-73.80087,40.87159],[-73.80027,40.87282],[-73.8,40.87328],[-73.8,40.88524],[-73.80192,40.88571],[-73.80291,40.88603],[-73.80638,40.88683],[-73.80756,40.88711],[-73.80872,40.88748],[-73.8099,40.88774],[-73.81127,40.8881],[-73.81517,40.88904],[-73.81574,40.8892],[-73.81602,40.88932],[-73.81661,40.88943],[-73.81828,40.88985],[-73.81949,40.89029],[-73.82061,40.89061],[-73.82285,40.89121],[-73.82337,40.89108],[-73.82327,40.88999],[-73.82249,40.8901],[-73.82268,40.88962],[-73.82521,40.89034],[-73.82722,40.89091],[-73.82866,40.89137],[-73.83008,40.89179],[-73.83096,40.89203],[-73.83184,40.89235],[-73.83268,40.8926],[-73.83357,40.89281],[-73.83526,40.89339],[-73.8363,40.8936],[-73.83804,40.89414],[-73.83839,40.89407],[-73.83897,40.89559],[-73.83965,40.89733],[-73.83966,40.89789],[-73.83924,40.89874],[-73.83917,40.8992],[-73.83925,40.8995],[-73.8404,40.90103],[-73.84068,40.90152],[-73.84088,40.90203],[-73.841,40.90255],[-73.84106,40.90321],[-73.84139,40.90417],[-73.84441,40.90417],[-73.84489,40.90419],[-73.84493,40.90466],[-73.84482,40.90553],[-73.84538,40.90566],[-73.84708,40.90616],[-73.84864,40.90681],[-73.85017,40.90751],[-73.85092,40.90662],[-73.85228,40.90708],[-73.85347,40.90753],[-73.85107,40.91037],[-73.85145,40.91045],[-73.85149,40.91027],[-73.85178,40.91016],[-73.85228,40.90985],[-73.85246,40.90986],[-73.85266,40.91002],[-73.85259,40.91031],[-73.85296,40.91035],[-73.85335,40.91004],[-73.8536,40.90961],[-73.85392,40.90947],[-73.85459,40.90894],[-73.85491,40.90836],[-73.85471,40.90801],[-73.85423,40.90802],[-73.85383,40.90797],[-73.85374,40.90779],[-73.85424,40.90703],[-73.85514,40.90687],[-73.85553,40.90638],[-73.85596,40.90622],[-73.85656,40.90626],[-73.85681,40.90616],[-73.85692,40.90597],[-73.8565,40.90556],[-73.85601,40.90548],[-73.85601,40.90531],[-73.85636,40.9051],[-73.85665,40.90505],[-73.85705,40.90529],[-73.85718,40.90529],[-73.85743,40.90484],[-73.8571,40.90471],[-73.85699,40.90458],[-73.85717,40.90408],[-73.85711,40.90365],[-73.85756,40.90292],[-73.85775,40.90279],[-73.85797,40.90285],[-73.85816,40.9026],[-73.85816,40.90231],[-73.8584,40.90221],[-73.85873,40.90229],[-73.8591,40.90264],[-73.85926,40.90267],[-73.85958,40.90244],[-73.85946,40.90193],[-73.85886,40.90171],[-73.85903,40.90145],[-73.85938,40.90157],[-73.85942,40.90139],[-73.85924,40.9011],[-73.85908,40.90101],[-73.85947,40.90052],[-73.86134,40.90111],[-73.86156,40.90106],[-73.86202,40.90119],[-73.8628,40.90154],[-73.86305,40.90151],[-73.86477,40.90201],[-73.86566,40.90224],[-73.86652,40.90252],[-73.86789,40.90299],[-73.87095,40.90385],[-73.87295,40.90444],[-73.87416,40.90478],[-73.87483,40.90494],[-73.87563,40.90521],[-73.87647,40.90544],[-73.87807,40.90593],[-73.87836,40.906],[-73.88303,40.90733],[-73.88405,40.9077],[-73.88611,40.90833],[-73.89247,40.91017],[-73.89663,40.91142],[-73.89725,40.91166],[-73.8981,40.91179],[-73.89992,40.91237],[-73.90066,40.91246],[-73.90246,40.91296],[-73.90851,40.915],[-73.91011,40.9154],[-73.91033,40.91553],[-73.91067,40.9148],[-73.91108,40.9144],[-73.9112,40.91405],[-73.9115,40.91377],[-73.91165,40.91342],[-73.91143,40.91282],[-73.91178,40.91125],[-73.91182,40.91115],[-73.91228,40.90926],[-73.91265,40.90807],[-73.91308,40.90788],[-73.91308,40.90774],[-73.91286,40.90754],[-73.91418,40.90414],[-73.91459,40.90412],[-73.91501,40.90308],[-73.91543,40.90181],[-73.91518,40.90158],[-73.91667,40.89753],[-73.91694,40.89665],[-73.91763,40.89494],[-73.91791,40.89468],[-73.91782,40.89442],[-73.918,40.89401],[-73.91888,40.89161],[-73.91978,40.88929],[-73.92039,40.88765],[-73.92059,40.88718],[-73.92183,40.88451],[-73.9238,40.88033],[-73.9249,40.87889],[-73.92454,40.87905],[-73.92379,40.87899],[-73.9233,40.87891],[-73.9228,40.87893],[-73.92249,40.87871],[-73.92207,40.87857],[-73.92026,40.87695],[-73.92015,40.87672],[-73.91978,40.87642],[-73.91908,40.87606],[-73.91833,40.87584],[-73.91799,40.8758],[-73.91776,40.87566],[-73.91726,40.87581],[-73.91579,40.87572],[-73.91487,40.87664],[-73.91206,40.87812],[-73.91149,40.87902],[-73.91033,40.87904],[-73.9095,40.87878],[-73.90906,40.87849],[-73.90836,40.87792],[-73.90765,40.87743],[-73.90704,40.87689],[-73.90683,40.87663],[-73.90665,40.87575],[-73.90746,40.87355],[-73.90774,40.87285],[-73.90846,40.87262],[-73.90872,40.87223],[-73.90893,40.87216]]]]},"properties":{"n":"Bronx","f":0}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.94966,40.79707],[-73.95785,40.80053],[-73.95807,40.80036],[-73.95836,40.80037],[-73.98144,40.76876],[-73.98155,40.76856],[-73.98156,40.76831],[-73.98145,40.76798],[-73.98115,40.76775],[-73.97301,40.76428],[-73.95576,40.78791],[-73.9497,40.79622],[-73.9494,40.79664],[-73.94964,40.7968],[-73.94966,40.79707]]]},"properties":{"n":"Central Park","f":0}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.93383,40.81952],[-73.93429,40.81957],[-73.93399,40.81779],[-73.94275,40.80574],[-73.94117,40.80506],[-73.94299,40.80256],[-73.9446,40.80323],[-73.94907,40.79709],[-73.94937,40.79716],[-73.94966,40.79707],[-73.94964,40.7968],[-73.9494,40.79664],[-73.9497,40.79622],[-73.95576,40.78791],[-73.94402,40.78296],[-73.94359,40.78275],[-73.94324,40.78333],[-73.94243,40.78392],[-73.93983,40.78526],[-73.93812,40.78719],[-73.93777,40.78778],[-73.93715,40.78917],[-73.93624,40.7888],[-73.93614,40.78895],[-73.93707,40.78935],[-73.93706,40.78941],[-73.93583,40.7911],[-73.93554,40.79132],[-73.93547,40.79126],[-73.93519,40.79147],[-73.93526,40.79153],[-73.93348,40.79277],[-73.9302,40.79459],[-73.93007,40.7947],[-73.92987,40.79504],[-73.92928,40.79585],[-73.92904,40.79676],[-73.9289,40.79986],[-73.92903,40.80108],[-73.92921,40.80115],[-73.93031,40.80379],[-73.93116,40.80497],[-73.93356,40.8076],[-73.93412,40.80866],[-73.93434,40.80956],[-73.93386,40.81415],[-73.93386,40.81448],[-73.93401,40.81448],[-73.93395,40.81559],[-73.93383,40.81559],[-73.93383,40.81952]]]},"properties":{"n":"East Harlem","f":0}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.93457,40.82815],[-73.94035,40.83046],[-73.9489,40.83407],[-73.94934,40.83398],[-73.95022,40.83431],[-73.95042,40.83405],[-73.95066,40.83364],[-73.95094,40.83329],[-73.95106,40.8329],[-73.95132,40.83245],[-73.95234,40.83102],[-73.95293,40.83016],[-73.95453,40.82788],[-73.9547,40.82792],[-73.95504,40.82741],[-73.95632,40.82794],[-73.95695,40.827],[-73.95726,40.82712],[-73.95956,40.82369],[-73.95948,40.82358],[-73.95814,40.82302],[-73.95823,40.82289],[-73.95794,40.82277],[-73.95817,40.82246],[-73.9582,40.82228],[-73.95853,40.82184],[-73.95865,40.8219],[-73.95884,40.82241],[-73.95905,40.82254],[-73.95893,40.82271],[-73.9596,40.823],[-73.95991,40.82257],[-73.95923,40.82229],[-73.95911,40.82246],[-73.95896,40.82237],[-73.95874,40.82181],[-73.95894,40.82157],[-73.95882,40.82152],[-73.95909,40.82121],[-73.95924,40.82128],[-73.95903,40.82151],[-73.95915,40.82157],[-73.95943,40.82125],[-73.95913,40.82117],[-73.95982,40.8203],[-73.96,40.82038],[-73.96205,40.8181],[-73.96179,40.81803],[-73.96104,40.8187],[-73.95429,40.81099],[-73.95818,40.80557],[-73.95825,40.80311],[-73.95965,40.80116],[-73.95851,40.80068],[-73.95853,40.80049],[-73.95836,40.80037],[-73.95807,40.80036],[-73.95785,40.80053],[-73.94966,40.79707],[-73.94937,40.79716],[-73.94907,40.79709],[-73.9446,40.80323],[-73.94299,40.80256],[-73.94117,40.80506],[-73.94275,40.80574],[-73.93399,40.81779],[-73.93429,40.81957],[-73.93383,40.81952],[-73.93383,40.81972],[-73.93397,40.81973],[-73.93442,40.82704],[-73.93457,40.82815]]]},"properties":{"n":"Harlem","f":0}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.9223,40.8556],[-73.92216,40.85589],[-73.92182,40.85633],[-73.92152,40.8566],[-73.9217,40.85667],[-73.92187,40.85635],[-73.92235,40.85568],[-73.92238,40.85598],[-73.92235,40.85625],[-73.92238,40.85658],[-73.92211,40.85672],[-73.92186,40.85699],[-73.92156,40.85709],[-73.92152,40.85735],[-73.92116,40.85744],[-73.92088,40.85762],[-73.92093,40.85773],[-73.9206,40.8579],[-73.92054,40.858],[-73.92094,40.85812],[-73.92109,40.8583],[-73.92107,40.85855],[-73.92126,40.85874],[-73.92124,40.85882],[-73.92158,40.85906],[-73.92187,40.8592],[-73.92159,40.86007],[-73.92127,40.86019],[-73.9209,40.85968],[-73.92065,40.85926],[-73.9195,40.85879],[-73.91878,40.85955],[-73.91839,40.86008],[-73.91843,40.86022],[-73.91788,40.8608],[-73.91782,40.86098],[-73.91741,40.86149],[-73.91729,40.86168],[-73.91679,40.86198],[-73.9161,40.86249],[-73.91567,40.8629],[-73.91552,40.86291],[-73.91534,40.86317],[-73.91548,40.86335],[-73.91536,40.86355],[-73.91518,40.86368],[-73.9152,40.86395],[-73.91535,40.86407],[-73.91579,40.8641],[-73.9159,40.86431],[-73.91543,40.86442],[-73.91509,40.86445],[-73.91441,40.86417],[-73.91454,40.86441],[-73.91492,40.86458],[-73.91431,40.86462],[-73.91392,40.86475],[-73.91255,40.86652],[-73.91273,40.86661],[-73.91185,40.86767],[-73.91151,40.8683],[-73.91128,40.86885],[-73.91115,40.86888],[-73.91103,40.86916],[-73.91146,40.86938],[-73.91138,40.86952],[-73.91106,40.86941],[-73.91085,40.86965],[-73.91075,40.87027],[-73.91068,40.87087],[-73.91043,40.87138],[-73.91054,40.87206],[-73.91065,40.8723],[-73.91117,40.87299],[-73.91158,40.87327],[-73.9125,40.87373],[-73.91273,40.87381],[-73.91522,40.87449],[-73.91568,40.87453],[-73.91634,40.87452],[-73.91671,40.87436],[-73.91698,40.87433],[-73.91774,40.87401],[-73.91769,40.87423],[-73.9175,40.87452],[-73.91758,40.87455],[-73.91793,40.87398],[-73.9182,40.87375],[-73.9186,40.8735],[-73.9186,40.87329],[-73.91913,40.87351],[-73.91927,40.87368],[-73.91924,40.87405],[-73.91906,40.8744],[-73.91885,40.87459],[-73.91913,40.87479],[-73.9197,40.87499],[-73.92048,40.87534],[-73.92091,40.87547],[-73.92117,40.87518],[-73.92118,40.87511],[-73.92054,40.87415],[-73.92013,40.87392],[-73.91993,40.8736],[-73.92013,40.87319],[-73.92056,40.873],[-73.92125,40.87308],[-73.92218,40.87368],[-73.92261,40.87441],[-73.92267,40.87498],[-73.92244,40.87569],[-73.92238,40.87637],[-73.92238,40.87676],[-73.92329,40.87726],[-73.92457,40.87743],[-73.92503,40.87737],[-73.92518,40.87726],[-73.92555,40.8771],[-73.92619,40.87706],[-73.92646,40.87726],[-73.9263,40.87756],[-73.92653,40.87758],[-73.92708,40.87708],[-73.92753,40.87671],[-73.92797,40.87662],[-73.92815,40.87652],[-73.92901,40.87574],[-73.92998,40.87434],[-73.93106,40.87267],[-73.93191,40.87113],[-73.93221,40.8701],[-73.9322,40.86985],[-73.93205,40.8696],[-73.93229,40.8692],[-73.93251,40.86913],[-73.93257,40.86898],[-73.93231,40.86892],[-73.93227,40.86848],[-73.93237,40.86806],[-73.93242,40.86757],[-73.9326,40.86731],[-73.93284,40.86742],[-73.9329,40.86729],[-73.93266,40.86724],[-73.93326,40.86624],[-73.9334,40.86614],[-73.93395,40.86535],[-73.93402,40.86504],[-73.93436,40.86473],[-73.93443,40.8645],[-73.93648,40.86193],[-73.93681,40.86136],[-73.93681,40.86126],[-73.93704,40.86106],[-73.93718,40.86071],[-73.93758,40.8602],[-73.93753,40.8601],[-73.93781,40.85983],[-73.93779,40.85981],[-73.93553,40.85892],[-73.93305,40.85983],[-73.93131,40.85933],[-73.93012,40.85874],[-73.92763,40.85901],[-73.92709,40.85976],[-73.92471,40.86155],[-73.92293,40.85894],[-73.92291,40.85591],[-73.92253,40.85568],[-73.9223,40.8556]]]},"properties":{"n":"Inwood","f":1}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.90893,40.87216],[-73.90872,40.87223],[-73.90846,40.87262],[-73.90774,40.87285],[-73.90665,40.87575],[-73.90683,40.87663],[-73.90704,40.87689],[-73.90779,40.87752],[-73.90859,40.87811],[-73.90906,40.87849],[-73.9095,40.87878],[-73.91033,40.87904],[-73.91149,40.87902],[-73.91206,40.87812],[-73.91487,40.87664],[-73.91579,40.87572],[-73.91407,40.87521],[-73.91407,40.87518],[-73.91294,40.87485],[-73.91092,40.87415],[-73.91009,40.87354],[-73.90975,40.87322],[-73.90893,40.87216]]]},"properties":{"n":"Marble Hill","f":0}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.95965,40.80116],[-73.95825,40.80311],[-73.95818,40.80557],[-73.95429,40.81099],[-73.96104,40.8187],[-73.96179,40.81803],[-73.96205,40.8181],[-73.96349,40.81658],[-73.96432,40.81551],[-73.9674,40.81102],[-73.96846,40.80932],[-73.96933,40.80811],[-73.97104,40.80592],[-73.9667,40.80417],[-73.95965,40.80116]]]},"properties":{"n":"Morningside Heights","f":0}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.92134,40.80085],[-73.92191,40.8015],[-73.92263,40.80187],[-73.92436,40.80199],[-73.92527,40.802],[-73.92549,40.80196],[-73.92578,40.80173],[-73.92651,40.80066],[-73.92669,40.80046],[-73.9265,40.80038],[-73.92688,40.79994],[-73.92726,40.79892],[-73.92748,40.79812],[-73.92744,40.79771],[-73.92728,40.79741],[-73.92771,40.7973],[-73.92767,40.79722],[-73.92718,40.79735],[-73.92695,40.79671],[-73.92689,40.79625],[-73.92694,40.7955],[-73.92735,40.79446],[-73.92826,40.79321],[-73.92834,40.79286],[-73.92827,40.79233],[-73.9278,40.792],[-73.92714,40.79193],[-73.92789,40.79109],[-73.92787,40.79095],[-73.92744,40.79096],[-73.92711,40.79102],[-73.9267,40.79097],[-73.92649,40.79102],[-73.92634,40.79125],[-73.92637,40.79166],[-73.92616,40.79172],[-73.92605,40.79127],[-73.9261,40.79073],[-73.92642,40.79069],[-73.92692,40.79079],[-73.92807,40.79082],[-73.92859,40.79097],[-73.92872,40.79094],[-73.92972,40.79137],[-73.93073,40.79095],[-73.93084,40.79099],[-73.93148,40.79048],[-73.93224,40.78969],[-73.93241,40.78972],[-73.93271,40.78917],[-73.93571,40.78568],[-73.93607,40.78422],[-73.93581,40.78371],[-73.93502,40.78301],[-73.93105,40.7824],[-73.92862,40.78108],[-73.92849,40.78101],[-73.9281,40.78092],[-73.92732,40.78109],[-73.92572,40.78218],[-73.92539,40.78227],[-73.92506,40.78222],[-73.92467,40.78225],[-73.92448,40.78232],[-73.92306,40.78334],[-73.92285,40.78356],[-73.92219,40.78551],[-73.92199,40.78575],[-73.92189,40.7857],[-73.91851,40.78943],[-73.91856,40.7897],[-73.91711,40.79047],[-73.91686,40.79036],[-73.91617,40.79101],[-73.91631,40.79112],[-73.91514,40.79201],[-73.91378,40.79384],[-73.9138,40.79451],[-73.91444,40.79567],[-73.91545,40.79706],[-73.91663,40.79786],[-73.91777,40.79831],[-73.91863,40.79863],[-73.92031,40.79938],[-73.92103,40.80027],[-73.92134,40.80085]]]},"properties":{"n":"Randall's Island","f":0}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.94359,40.78275],[-73.94402,40.78296],[-73.95576,40.78791],[-73.97301,40.76428],[-73.95879,40.75821],[-73.95442,40.76218],[-73.95007,40.76702],[-73.94866,40.76886],[-73.94293,40.77468],[-73.942,40.77619],[-73.94207,40.77692],[-73.94244,40.77732],[-73.94289,40.77861],[-73.94254,40.77909],[-73.94271,40.77922],[-73.94272,40.77954],[-73.943,40.77964],[-73.94321,40.77932],[-73.94387,40.78127],[-73.94365,40.78266],[-73.94359,40.78275]]]},"properties":{"n":"Upper East Side","f":0}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.95836,40.80037],[-73.95853,40.80049],[-73.95851,40.80068],[-73.95965,40.80116],[-73.9667,40.80417],[-73.97104,40.80592],[-73.97282,40.80343],[-73.98195,40.79039],[-73.98462,40.78659],[-73.98543,40.78541],[-73.98616,40.78612],[-73.9865,40.78595],[-73.98712,40.78521],[-73.98707,40.78519],[-73.98646,40.78592],[-73.98617,40.78607],[-73.98547,40.78536],[-73.98796,40.78177],[-73.98838,40.78098],[-73.98892,40.78023],[-73.98889,40.77988],[-73.99142,40.77976],[-73.99124,40.77967],[-73.99096,40.77964],[-73.99034,40.77966],[-73.99004,40.77971],[-73.98975,40.77967],[-73.98941,40.77974],[-73.98887,40.77969],[-73.9904,40.77759],[-73.99093,40.77757],[-73.99209,40.77598],[-73.99239,40.77556],[-73.99233,40.77547],[-73.99206,40.7755],[-73.99227,40.77512],[-73.99262,40.77497],[-73.99336,40.77393],[-73.99377,40.77348],[-73.99394,40.77318],[-73.99609,40.77409],[-73.9961,40.77395],[-73.99624,40.77379],[-73.99505,40.7733],[-73.99502,40.77348],[-73.99429,40.77316],[-73.9943,40.77297],[-73.99401,40.77288],[-73.99383,40.77293],[-73.99416,40.77249],[-73.99365,40.77215],[-73.98239,40.76741],[-73.98216,40.76776],[-73.98232,40.76789],[-73.98238,40.7681],[-73.98227,40.7683],[-73.98204,40.76839],[-73.98175,40.7684],[-73.98156,40.76831],[-73.98155,40.76856],[-73.98144,40.76876],[-73.95836,40.80037]]]},"properties":{"n":"Upper West Side","f":0}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-73.9223,40.8556],[-73.92253,40.85568],[-73.92291,40.85591],[-73.92293,40.85894],[-73.92471,40.86155],[-73.92709,40.85976],[-73.92763,40.85901],[-73.93012,40.85874],[-73.93131,40.85933],[-73.93305,40.85983],[-73.93553,40.85892],[-73.93779,40.85981],[-73.93781,40.85983],[-73.93831,40.85938],[-73.93911,40.85804],[-73.94029,40.85664],[-73.94187,40.85387],[-73.94348,40.85228],[-73.94388,40.85217],[-73.9442,40.85202],[-73.94432,40.85186],[-73.9445,40.85196],[-73.94467,40.85192],[-73.94527,40.85157],[-73.94561,40.85124],[-73.94577,40.85117],[-73.94614,40.85116],[-73.9462,40.85091],[-73.94652,40.85097],[-73.94693,40.85053],[-73.94704,40.85025],[-73.94703,40.85004],[-73.94684,40.84938],[-73.94664,40.84891],[-73.94662,40.84815],[-73.9467,40.8475],[-73.94681,40.84729],[-73.94679,40.847],[-73.94664,40.84669],[-73.94647,40.84653],[-73.94635,40.84616],[-73.94652,40.846],[-73.94631,40.84574],[-73.94617,40.84539],[-73.94608,40.8446],[-73.94612,40.84389],[-73.94646,40.84325],[-73.94693,40.84262],[-73.94717,40.84216],[-73.94738,40.84194],[-73.94761,40.84141],[-73.94771,40.84126],[-73.94792,40.84076],[-73.94823,40.84012],[-73.94843,40.83986],[-73.949,40.83843],[-73.94915,40.83793],[-73.94954,40.83688],[-73.94946,40.83671],[-73.94955,40.8366],[-73.94969,40.83607],[-73.94974,40.83563],[-73.94989,40.83529],[-73.94998,40.83488],[-73.95022,40.83431],[-73.94934,40.83398],[-73.9489,40.83407],[-73.94035,40.83046],[-73.93457,40.82815],[-73.93516,40.83268],[-73.93491,40.83523],[-73.9309,40.84254],[-73.92972,40.84523],[-73.92444,40.85284],[-73.9223,40.8556]]]},"properties":{"n":"Washington Heights","f":1}}]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+{
+// To run from the team's Google Sheet: File > Share > Publish to web > CSV, paste the link here.
+const CONFIG={sheetCsvUrl:""};
+const T={
+en:{title:"APOYO resource map",sub:"Free and low-cost support for pregnancy, postpartum and early parenthood, in Washington Heights and nearby.",
+sosA:"Need to talk now?",sosB:"National Maternal Mental Health Hotline:",sosC:"24/7, English and Spanish. In an emergency, call 911.",
+searchL:"Search",search:"Search: prenatal, asylum, support group…",all:"All","mental-health":"Mental health",legal:"Legal help","health-family":"Health & family",
+anyway:"Any way","in-person":"In person",remote:"Phone & online",esL:"Available in Spanish",
+count:n=>n+(n==1?" resource":" resources"),gIn:"Places on the map",gRe:"By phone or online",
+addr:"Address",who:"Who qualifies",how:"How to get help",hours:"Hours",langs:"Languages",cost:"Cost",checked:"Last checked",
+L:{en:"English",es:"Spanish",fr:"French",interpreter:"others through an interpreter"},
+show:"Show on map",call:"Call",web:"Website",signup:"Sign-up form",dir:"Directions",details:"See details",
+empty:"Nothing matches. Try another word, or clear the filters.",clear:"Clear filters",
+foot:"Prototype built from the APOYO team spreadsheet on November 30, 2026. Details are not yet confirmed with each organization, and the Spanish text is a draft. Call ahead before you go.",
+nomap:"The map could not load. Every resource is still listed here."},
+es:{title:"Mapa de recursos APOYO",sub:"Apoyo gratuito y de bajo costo para el embarazo, el posparto y la crianza temprana, en Washington Heights y alrededores.",
+sosA:"¿Necesita hablar ahora?",sosB:"Línea Nacional de Salud Mental Materna:",sosC:"24/7, en inglés y español. En una emergencia, llame al 911.",
+searchL:"Buscar",search:"Buscar: prenatal, asilo, grupo de apoyo…",all:"Todos","mental-health":"Salud mental",legal:"Ayuda legal","health-family":"Salud y familia",
+anyway:"Cualquier forma","in-person":"En persona",remote:"Teléfono y en línea",esL:"Disponible en español",
+count:n=>n+(n==1?" recurso":" recursos"),gIn:"Lugares en el mapa",gRe:"Por teléfono o en línea",
+addr:"Dirección",who:"Quién califica",how:"Cómo pedir ayuda",hours:"Horario",langs:"Idiomas",cost:"Costo",checked:"Última revisión",
+L:{en:"inglés",es:"español",fr:"francés",interpreter:"otros con intérprete"},
+show:"Ver en el mapa",call:"Llamar",web:"Sitio web",signup:"Formulario de inscripción",dir:"Cómo llegar",details:"Ver detalles",
+empty:"No hay resultados. Pruebe otra palabra o quite los filtros.",clear:"Quitar filtros",
+foot:"Prototipo creado con la hoja de cálculo del equipo APOYO el 30 de noviembre de 2026. Los datos aún no están confirmados con cada organización y el texto en español es un borrador. Llame antes de ir.",
+nomap:"No se pudo cargar el mapa. Todos los recursos siguen en esta lista."}};
+const CATC={"mental-health":"--mh",legal:"--lg","health-family":"--hf"};
+const LANGS={english:"en",spanish:"es","español":"es",french:"fr"};
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fold=s=>String(s||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+const S={lang:"en",q:"",cat:"all",acc:"all",es:false,sel:null};
+S.lang=(navigator.language||"").startsWith("es")?"es":"en";
+try{const v=localStorage.getItem("apoyo-lang");if(v=="en"||v=="es")S.lang=v}catch(e){}
+let DATA=[],map=null;const pins={};
+const tx=(r,k)=>r[k+"_"+S.lang]||r[k+"_en"]||"";
+const norm=r=>{const o={...r};o.lat=parseFloat(r.lat);o.lng=parseFloat(r.lng);
+  o.langs=String(r.languages||"").split(/[;,]/).map(s=>s.trim().toLowerCase()).filter(Boolean).map(s=>LANGS[s]||s);
+  o.pinned=r.access=="in-person"&&isFinite(o.lat)&&isFinite(o.lng);o.key=o.pinned?o.lat.toFixed(5)+","+o.lng.toFixed(5):"";return o};
+const parseCSV=t=>{const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==","){row.push(f);f=""}
+    else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);rows.push(row);row=[];f=""}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  const h=(rows.shift()||[]).map(s=>s.trim());
+  return rows.filter(r=>r.some(v=>v.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||"").trim()])))};
+const match=r=>{if(S.cat!="all"&&r.category!=S.cat)return false;if(S.acc!="all"&&r.access!=S.acc)return false;
+  if(S.es&&!r.langs.includes("es"))return false;
+  if(!S.q)return true;const hay=fold([r.name,r.org,r.summary_en,r.summary_es,r.who_en,r.who_es,r.note_en,r.note_es,r.address].join(" "));
+  return fold(S.q).split(/\s+/).filter(Boolean).every(w=>hay.includes(w))};
+const row=(k,v)=>v?`<dt>${esc(T[S.lang][k])}</dt><dd>${esc(v)}</dd>`:"";
+const card=r=>{const t=T[S.lang],tel=String(r.phone||"").replace(/[^\d+]/g,"");
+  const langs=r.langs.map(c=>t.L[c]||c).join(", ");
+  const site=r.website?`<a class="btn" href="${esc(r.website)}" target="_blank" rel="noopener">${esc(t.web)}</a>`:"";
+  return `<article class="card${S.sel==r.id?" on":""}" id="r-${esc(r.id)}" style="--c:var(${CATC[r.category]||"--hf"})">
+<span class="tag"><i></i>${esc(t[r.category]||r.category)}</span>
+<h3>${esc(r.name)}</h3>${r.org?`<p class="org">${esc(r.org)}</p>`:""}
+<p class="sum">${esc(tx(r,"summary"))}</p>
+<dl>${row("addr",r.address)}${row("who",tx(r,"who"))}${row("how",tx(r,"how"))}${row("hours",tx(r,"hours"))}${row("langs",langs)}${row("cost",tx(r,"cost"))}${row("checked",r.last_checked)}</dl>
+${tx(r,"note")?`<p class="note">${esc(tx(r,"note"))}</p>`:""}
+<div class="acts">${r.pinned&&map?`<button type="button" class="btn main" data-show="${esc(r.id)}">${esc(t.show)}</button>`:""}
+${tel?`<a class="btn" href="tel:${esc(tel)}">${esc(t.call)} ${esc(r.phone_label||r.phone)}</a>`:""}
+${r.email?`<a class="btn" href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:""}${site}
+${r.signup_url?`<a class="btn" href="${esc(r.signup_url)}" target="_blank" rel="noopener">${esc(t.signup)}</a>`:""}
+${r.pinned?`<a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=${esc(encodeURIComponent(r.address))}" target="_blank" rel="noopener">${esc(t.dir)}</a>`:""}</div></article>`};
+const render=()=>{const t=T[S.lang],vis=DATA.filter(match),a=vis.filter(r=>r.pinned),b=vis.filter(r=>!r.pinned);
+  $("#count").textContent=t.count(vis.length);
+  $("#list").innerHTML=vis.length?
+    (a.length?`<div class="group"><h2>${esc(t.gIn)}</h2>${a.map(card).join("")}</div>`:"")+
+    (b.length?`<div class="group"><h2>${esc(t.gRe)}</h2>${b.map(card).join("")}</div>`:"")
+    :`<div class="empty"><p>${esc(t.empty)}</p><button type="button" class="btn" id="clear">${esc(t.clear)}</button></div>`;
+  if(!map)return;const ids=new Set(vis.map(r=>r.id));
+  for(const k in pins){const p=pins[k],on=p.items.filter(r=>ids.has(r.id));
+    if(!on.length){map.removeLayer(p.m);continue}
+    const cats=new Set(on.map(r=>r.category)),c=cats.size==1?CATC[[...cats][0]]:"--ink",sel=on.some(r=>r.id==S.sel);
+    p.m.setIcon(L.divIcon({className:"",html:`<div class="pin${sel?" on":""}" style="--c:var(${c})"><b>${on.length>1?on.length:""}</b></div>`,iconSize:[30,30],iconAnchor:[15,36],popupAnchor:[0,-34]}));
+    p.on=on;if(!map.hasLayer(p.m))p.m.addTo(map)}};
+const popup=p=>(p.on||p.items).map(r=>`<div class="pop"><h4>${esc(r.name)}</h4><p>${esc(r.address)}</p><button type="button" class="go" data-id="${esc(r.id)}">${esc(T[S.lang].details)}</button></div>`).join("");
+const buildPins=()=>{if(!map)return;for(const r of DATA){if(!r.pinned)continue;
+  if(!pins[r.key]){const p={items:[]};p.m=L.marker([r.lat,r.lng],{keyboard:true,title:r.name}).bindPopup(()=>popup(p),{maxWidth:260});pins[r.key]=p}
+  pins[r.key].items.push(r)}};
+const select=id=>{S.sel=id;document.querySelectorAll(".card.on").forEach(c=>c.classList.remove("on"));const c=document.getElementById("r-"+id);if(c)c.classList.add("on");render()};
+const showOnMap=id=>{const r=DATA.find(x=>x.id==id);if(!r||!map)return;select(id);
+  if(innerWidth<900)$(".mapwrap").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
+  const p=pins[r.key];map[calm?"setView":"flyTo"]([r.lat,r.lng],16,calm?{}:{duration:.6});setTimeout(()=>p.m.openPopup(),calm?0:650)};
+const focusCard=id=>{select(id);const c=document.getElementById("r-"+id);if(c)c.scrollIntoView({behavior:calm?"auto":"smooth",block:"center"})};
+const applyLang=()=>{const t=T[S.lang];document.documentElement.lang=S.lang;
+  document.querySelectorAll("[data-t]").forEach(e=>{const v=t[e.dataset.t];if(typeof v=="string")e.textContent=v});
+  document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=t[e.dataset.tp]);
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang==S.lang));
+  if(map)map.closePopup();render()};
+const press=(grp,attr,val)=>document.querySelectorAll(`#${grp} .chip`).forEach(b=>b.setAttribute("aria-pressed",b.dataset[attr]==val));
+document.addEventListener("click",e=>{const el=e.target.closest("[data-lang],[data-cat],[data-acc],[data-show],.go,#clear");if(!el)return;
+  if(el.dataset.lang){S.lang=el.dataset.lang;try{localStorage.setItem("apoyo-lang",S.lang)}catch(x){}applyLang()}
+  else if(el.dataset.cat){S.cat=el.dataset.cat;press("cats","cat",S.cat);render()}
+  else if(el.dataset.acc){S.acc=el.dataset.acc;press("accs","acc",S.acc);render()}
+  else if(el.dataset.show)showOnMap(el.dataset.show);
+  else if(el.classList.contains("go")){map.closePopup();focusCard(el.dataset.id)}
+  else if(el.id=="clear"){S.q="";S.cat="all";S.acc="all";S.es=false;$("#q").value="";$("#es").checked=false;press("cats","cat","all");press("accs","acc","all");render()}});
+$("#q").addEventListener("input",e=>{S.q=e.target.value.trim();render()});
+$("#es").addEventListener("change",e=>{S.es=e.target.checked;render()});
+if(window.L){
+  map=L.map("map",{zoomSnap:.25});
+  map.fitBounds([[40.803,-73.962],[40.872,-73.917]],{padding:[16,16]});
+  const base=L.layerGroup().addTo(map);
+  L.geoJSON(JSON.parse($("#geo").textContent),{interactive:false,attribution:'Outlines: <a href="https://github.com/codeforgermany/click_that_hood">click_that_hood</a>',
+    style:f=>({className:"land"+(f.properties.f?" focus":""),weight:1})}).addTo(base);
+  [["Inwood",40.8695,-73.9225],["Washington Heights",40.8585,-73.9315],["Harlem",40.8215,-73.9425],["East Harlem",40.7965,-73.9405],["Morningside Heights",40.8085,-73.9615],["Bronx",40.842,-73.905],["Hudson River",40.838,-73.9625,"w"],["Harlem River",40.8265,-73.9305,"w"]]
+    .forEach(([n,a,o,w])=>L.marker([a,o],{interactive:false,keyboard:false,icon:L.divIcon({className:"lbl"+(w?" w":""),html:`<span>${esc(n)}</span>`,iconSize:null})}).addTo(base));
+  const zl=()=>$("#map").classList.toggle("hide-lbl",map.getZoom()<12.75);map.on("zoomend",zl);zl();
+  const probe=new Image();
+  probe.onload=()=>{map.removeLayer(base);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map)};
+  probe.src="https://tile.openstreetmap.org/13/2413/3076.png";
+}else $("#map").innerHTML=`<div class="nomap">${esc(T[S.lang].nomap)}</div>`;
+const boot=rows=>{DATA=rows.map(norm).filter(r=>r.name);buildPins();applyLang()};
+const embedded=JSON.parse($("#data").textContent);
+if(CONFIG.sheetCsvUrl)fetch(CONFIG.sheetCsvUrl).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>boot(parseCSV(t))).catch(()=>boot(embedded));
+else boot(embedded);
+}
+</script>
+</body>
+</html>
